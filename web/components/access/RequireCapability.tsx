@@ -1,5 +1,7 @@
 "use client";
 
+import { useTeacherUI } from "@/components/auth/TeacherAccountLink";
+import { TeacherModelChoice } from "@/components/auth/TeacherModelChoice";
 import { Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -18,6 +20,8 @@ export function LockedFeatureNotice({
   capability: Capability;
 }) {
   const { t } = useTranslation();
+  const teacher = useTeacherUI();
+  if (teacher && capability === "llm") return <TeacherModelChoice />;
   const modelLabel = t(CAPABILITY_LABEL[capability]);
 
   return (

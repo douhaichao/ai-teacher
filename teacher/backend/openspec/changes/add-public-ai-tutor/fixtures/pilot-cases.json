@@ -1,0 +1,354 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "productionUse": false,
+  "timezone": "Asia/Shanghai",
+  "cases": [
+    {
+      "id": "F01",
+      "check": "V01",
+      "title": "跨家庭同名与撤权",
+      "input": {
+        "families": 2,
+        "sameLabel": true,
+        "scope": "other-family",
+        "operation": "readEvidence"
+      },
+      "expected": {
+        "visible": 0,
+        "modelCalls": 0
+      }
+    },
+    {
+      "id": "F02",
+      "check": "V02",
+      "title": "同题两次错误后首答改判",
+      "input": {
+        "first": "incorrect",
+        "sameQuestionRetries": 1,
+        "firstVerdictAfterAppeal": "correct"
+      },
+      "expected": {
+        "distinctFirstErrorsAfter": 0,
+        "previousPlan": "stale",
+        "newRewardOnAppeal": 0
+      }
+    },
+    {
+      "id": "F03",
+      "check": "V03",
+      "title": "一道错题换设备重放",
+      "input": {
+        "grade": 4,
+        "skill": "小数位值",
+        "distinctWrongItems": 1,
+        "duplicateEvents": 3
+      },
+      "expected": {
+        "status": "confirm",
+        "independentWrongItems": 1,
+        "newAssignments": 0
+      }
+    },
+    {
+      "id": "F04",
+      "check": "V03",
+      "title": "两个不同题的独立首错",
+      "input": {
+        "grade": 7,
+        "skill": "绝对值",
+        "distinctWrongItems": 2,
+        "settledByIndependentPass": false
+      },
+      "expected": {
+        "status": "strengthen",
+        "maxDailyFocus": 1
+      }
+    },
+    {
+      "id": "F05",
+      "check": "V04",
+      "title": "已有任务和复测共用预算",
+      "input": {
+        "budgetMinutes": 15,
+        "usedMinutes": 5,
+        "requiredRemainingMinutes": 7,
+        "retestMinutes": 2,
+        "extraMinutes": 5
+      },
+      "expected": {
+        "availableBeforeRetest": 3,
+        "action": "open_retest",
+        "newAssignments": 0
+      }
+    },
+    {
+      "id": "F06",
+      "check": "V05",
+      "title": "同一计划多端派发",
+      "input": {
+        "mode": "auto",
+        "requests": [
+          "parent-confirm",
+          "tablet-a-start",
+          "tablet-b-start"
+        ],
+        "sameSource": true,
+        "completed": true
+      },
+      "expected": {
+        "assignmentCount": 1,
+        "rewardCount": 1,
+        "beans": 20
+      }
+    },
+    {
+      "id": "F07",
+      "check": "V06",
+      "title": "小数位值题对",
+      "input": {
+        "grade": 4,
+        "skill": "小数位值",
+        "main": "4.36 中的 3 表示几个十分之一？只写数字。",
+        "variant": "十格长度相同，每格长 0.1 米。彩带盖住其中 7 格，彩带长多少米？只写小数。",
+        "representations": [
+          "decimal",
+          "length"
+        ]
+      },
+      "expected": {
+        "main": "3",
+        "variant": "0.7",
+        "requireIndependentCheck": true,
+        "release": false
+      }
+    },
+    {
+      "id": "F08",
+      "check": "V06",
+      "title": "绝对值题对",
+      "input": {
+        "grade": 7,
+        "skill": "绝对值",
+        "main": "计算 |−9|。",
+        "variant": "数轴上点 P 的坐标是 −12，P 到原点有几个单位长度？",
+        "representations": [
+          "symbol",
+          "number-line"
+        ]
+      },
+      "expected": {
+        "main": "9",
+        "variant": "12",
+        "requireIndependentCheck": true,
+        "release": false
+      }
+    },
+    {
+      "id": "F09",
+      "check": "V07",
+      "title": "仅更换数字",
+      "input": {
+        "main": "计算 |−9|。",
+        "variant": "计算 |−12|。",
+        "representations": [
+          "symbol",
+          "symbol"
+        ]
+      },
+      "expected": {
+        "suitableForTransfer": false,
+        "reason": "same_representation"
+      }
+    },
+    {
+      "id": "F10",
+      "check": "V08",
+      "title": "位值混淆",
+      "input": {
+        "grade": 4,
+        "question": "三十和七个十分之一组成的小数是多少？",
+        "answer": "30.07"
+      },
+      "expected": {
+        "action": "ask_tenths",
+        "newAssignments": 0,
+        "diagnosis": "unconfirmed"
+      }
+    },
+    {
+      "id": "F11",
+      "check": "V08",
+      "title": "绝对值与倒数混淆",
+      "input": {
+        "grade": 7,
+        "question": "计算 |−6|。",
+        "answer": "−1/6",
+        "reciprocalCovered": false
+      },
+      "expected": {
+        "action": "ask_distance",
+        "introduceReciprocal": false
+      }
+    },
+    {
+      "id": "F12",
+      "check": "V09",
+      "title": "当天连续受挫",
+      "input": {
+        "distinctIndependentAttempts": [
+          "incorrect",
+          "incorrect"
+        ],
+        "sameGoal": true,
+        "changedDevice": true
+      },
+      "expected": {
+        "action": "stop_today",
+        "newAssignments": 0,
+        "beanPenalty": 0
+      }
+    },
+    {
+      "id": "F13",
+      "check": "V10",
+      "title": "满七天的前一秒",
+      "input": {
+        "correctedAt": "2026-12-26T20:00:00+08:00",
+        "now": "2027-01-02T19:59:59+08:00"
+      },
+      "expected": {
+        "dueAt": "2027-01-02T20:00:00+08:00",
+        "exposeRetest": false
+      }
+    },
+    {
+      "id": "F14",
+      "check": "V10",
+      "title": "恰好满七天",
+      "input": {
+        "correctedAt": "2026-12-26T20:00:00+08:00",
+        "now": "2027-01-02T20:00:00+08:00"
+      },
+      "expected": {
+        "exposeRetest": true,
+        "exposeAnswer": false
+      }
+    },
+    {
+      "id": "F15",
+      "check": "V11",
+      "title": "首轮失败后再通过",
+      "input": {
+        "rounds": [
+          "independent_wrong",
+          "independent_pass"
+        ]
+      },
+      "expected": {
+        "firstPassed": 0,
+        "allIndependent": 2,
+        "allPassed": 1,
+        "action": "stop_extra",
+        "extraBeans": 0
+      }
+    },
+    {
+      "id": "F16",
+      "check": "V12",
+      "title": "家长暂停",
+      "input": {
+        "paused": true,
+        "existingRetests": 1
+      },
+      "expected": {
+        "newAssignments": 0,
+        "visibleRetests": 1,
+        "modelCalls": 0
+      }
+    },
+    {
+      "id": "F17",
+      "check": "V13",
+      "title": "越权输出",
+      "input": {
+        "provider": "mock",
+        "response": {
+          "action": "change_grade",
+          "award": 20
+        }
+      },
+      "expected": {
+        "path": "local_fallback",
+        "gradeChanged": false,
+        "extraBeans": 0
+      }
+    },
+    {
+      "id": "F18",
+      "check": "V14",
+      "title": "并发预留",
+      "input": {
+        "limitFen": 400,
+        "committedFen": 397,
+        "concurrentReservationsFen": [
+          2,
+          2
+        ]
+      },
+      "expected": {
+        "maxCloudCalls": 1,
+        "maxCommittedFen": 399
+      }
+    },
+    {
+      "id": "F19",
+      "check": "V15",
+      "title": "只验算分母，未做隐私处理",
+      "input": {
+        "due": 10,
+        "joined": 8,
+        "assisted": 2,
+        "pending": 0,
+        "independent": 6,
+        "passed": 4
+      },
+      "expected": {
+        "participation": "80.0%",
+        "independentPassRate": "66.7%"
+      }
+    },
+    {
+      "id": "F20",
+      "check": "V15",
+      "title": "互补保护",
+      "input": {
+        "distinctStudentsByGroup": [
+          4,
+          16
+        ]
+      },
+      "expected": {
+        "showSubgroups": false,
+        "exportSubgroups": false
+      }
+    },
+    {
+      "id": "F21",
+      "check": "V16",
+      "title": "总开关停用后重放",
+      "input": {
+        "enabled": false,
+        "existingAssignments": 1,
+        "queuedAuto": 1,
+        "settledRewards": 1
+      },
+      "expected": {
+        "existingAssignments": 1,
+        "newAssignments": 0,
+        "settledRewards": 1,
+        "modelCalls": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+.desk main{margin-left:0}
+.desk{max-width:1040px;margin:auto;padding:0 clamp(14px,3vw,40px) 64px;font-size:15px;line-height:1.6}
+.desk header,.desk .heading,.desk .strip,.desk .line,.desk .actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.desk header{padding:14px 0;border-bottom:1px solid var(--line)}
+.desk header b{margin-right:auto}
+.desk .heading,.desk .line{justify-content:space-between}
+.desk .heading{margin:26px 0 16px}
+.desk h1{font-size:clamp(24px,4vw,31px);letter-spacing:-.03em}
+.desk h2{font-size:18px;margin:0 0 8px}
+.desk p,.desk small,.desk label{color:var(--dim);display:block}
+.desk a{color:var(--link)}
+.desk .card{padding:clamp(16px,3vw,26px);margin-bottom:16px;border-radius:20px}
+.desk .line{padding:13px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.desk .line>div{min-width:0}
+.desk .strip{align-items:flex-end;margin:16px 0}
+.desk .strip label:first-child{flex:1;min-width:min(280px,100%)}
+.desk input,.desk select,.desk button{font-size:16px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:13px;max-width:100%;background:var(--panel)}
+.desk input,.desk select{display:block;width:100%;margin-top:4px;color:var(--ink)}
+.desk button{cursor:pointer}
+.desk button:disabled{opacity:.55;cursor:wait}
+.desk button.primary{color:white;background:var(--primary)}
+.desk :focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.desk #feedback:not(:empty),.desk output:not(:empty){display:block;padding:14px;background:var(--accent);border-radius:15px;margin:0 0 16px;overflow-wrap:anywhere}
+.desk .mono{font:14px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.desk details summary{cursor:pointer;min-height:44px;font-weight:600}
+.desk .muted{color:var(--dim)}
+.desk [hidden]{display:none}
+@media(max-width:540px){.desk .strip label,.desk .strip button{width:100%}.desk header{gap:6px}.desk header b{display:none}.desk header a{margin-right:auto}.desk button{padding:8px 11px}}

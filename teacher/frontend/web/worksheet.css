@@ -1,0 +1,53 @@
+/* The assignment editor and student worksheet use the learning desk's shared theme. */
+.capture [hidden],form .sheet-confirm[hidden]{display:none!important}
+.capture,.online-sheet .turn,.sheet-material[open]{display:grid;min-width:0;gap:14px}
+.capture{border:1px solid var(--line);border-radius:20px;padding:clamp(12px,2.2vw,20px);background:var(--panel)}
+.capture-head,.weak-row,.photo-in{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.capture-head small,.capture small,.capture-head span,.online-sheet small{color:var(--muted);font-size:14px;line-height:1.55}
+.capture-head strong,.online-sheet .prompt{font-size:17px;line-height:1.65}
+.capture-head label{display:flex;align-items:center;gap:12px}
+.capture-head label select{width:78px}
+.capture-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.capture-tabs button{border-radius:14px;gap:8px;min-height:60px;padding:9px 5px;display:flex;align-items:center;justify-content:center;color:var(--text);font-weight:600;background:var(--soft,var(--paper));border:1px solid transparent;font-size:15px}
+.capture-tabs button svg{color:var(--link);flex-shrink:0}
+.capture-tabs button[aria-pressed=true]{border-color:var(--primary);color:var(--link);background:var(--accent)}
+.capture-tabs button:focus-visible,.snap:focus-within{outline:3px solid var(--link);outline-offset:2px}
+.capture [data-panel],.capture [data-preview]{display:grid;gap:12px;min-width:0}
+.capture [data-feedback],.sheet-confirm,.needs-check{padding:12px;background:var(--accent);color:var(--link);border-radius:12px;line-height:1.6;font-size:15px;overflow-wrap:anywhere}
+.capture [data-feedback].bad,.needs-check{background:var(--warm);color:var(--amber)}
+.photo-in>label:first-child{flex:1 1 190px;min-width:0}
+.photo-in input{max-width:100%;width:100%;font-size:16px}
+.capture .snap{display:flex;position:relative;justify-content:center;align-items:center;align-self:end;min-height:46px;padding:0 20px;border-radius:18px;color:var(--link);background:var(--accent);overflow:hidden}
+.capture .snap input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.capture canvas{display:block;max-width:100%;max-height:390px;height:auto;margin:auto;border-radius:8px;box-shadow:var(--elevation)}
+.crop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.crop input{padding:0;accent-color:var(--primary)}
+.weak-row{justify-content:flex-start}
+.weak-row small{flex-basis:100%}
+.capture button,.sheet-like,.sheet-material summary,.sheet-confirm{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.capture :is(textarea,select,input),.sheet-material textarea,.online-sheet textarea{font-size:16px}
+.capture textarea,.sheet-material textarea,.online-sheet textarea{width:100%;min-width:0;resize:vertical;line-height:1.6}
+.online-sheet .prompt{white-space:pre-wrap;overflow-wrap:anywhere}
+.sheet-material summary{display:flex;align-items:center;cursor:pointer;color:var(--link);font-size:15px}
+.sheet-material summary::before{content:'＋';padding-right:6px}
+.sheet-material[open] summary::before{content:'−'}
+.sheet-confirm{display:flex;white-space:normal;align-items:center}
+.sheet-confirm input{flex-shrink:0}
+.sheet-like{margin-bottom:10px}
+@media(max-width:660px){.capture-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.capture-tabs button{min-height:48px}.capture .flex button{flex:1 1 auto}.capture .capture-head{gap:6px}.capture .capture-head button{padding-inline:12px}}
+@media(max-width:370px){.capture-tabs button{flex-direction:column;gap:4px}.crop{grid-template-columns:1fr}}
+
+.sheet-list[hidden],.questions fieldset[hidden]{display:none!important}
+.sheet-list{display:grid;gap:10px;min-width:0}
+.sheet-lines{border:1px solid var(--line);border-radius:16px;max-height:380px;overflow:auto;background:var(--panel)}
+.sheet-lines>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 12px}
+.sheet-lines>div+div{border-top:1px solid var(--line)}
+.sheet-lines label{display:grid;align-items:center;grid-template-columns:25px minmax(0,1fr);gap:4px 8px;min-height:48px;color:var(--ink);cursor:pointer}
+.sheet-lines label input{grid-row:1/3;width:19px;height:19px;padding:0;accent-color:var(--primary)}
+.sheet-lines label span{font-size:15px;overflow-wrap:anywhere;white-space:pre-line;line-height:1.5}
+.sheet-lines label small{grid-column:2;color:var(--link);font-size:14px;overflow-wrap:anywhere}
+.sheet-lines button,.sheet-list button,.capture summary{min-height:44px;min-width:44px}
+.sheet-lines label:has(input:not(:checked)){opacity:.62}
+.capture details canvas{margin:12px auto}
+html[data-appearance=dark] .capture .capture-tabs button{background:var(--paper);color:var(--text)}
+html[data-appearance=dark] .capture .capture-tabs button[aria-pressed=true]{color:var(--link);background:var(--accent)}

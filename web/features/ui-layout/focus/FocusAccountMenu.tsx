@@ -39,6 +39,7 @@ import { isPageCovered } from '@/lib/page-cover'
 import { matchesShortcut, shortcutKeys, SHORTCUTS } from '@/lib/shortcuts'
 import { APP_LANGUAGES } from '@/i18n/languages'
 import { accountRoleLabelKey } from '@/lib/account-role'
+import { TeacherAccountLink } from '@/components/auth/TeacherAccountLink'
 import { logout } from '@/lib/auth'
 import {
   applyThemeToDocument,
@@ -363,6 +364,7 @@ export function FocusAccountMenu({
                   {t('My profile')}
                 </button>
               )}
+              <TeacherAccountLink menu />
               {account && link(UserRound, t('My profile'), '/profile')}
               {(preferences.length > 0 || account?.preset === 'learner') &&
                 choice('personal', SlidersHorizontal)}

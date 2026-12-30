@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useLingerExpand } from "@/hooks/use-linger-expand";
 import { useOutsideClick } from "@/hooks/use-outside-click";
 import Tooltip from "@/shared/ui/Tooltip";
+import { useTeacherUI } from "@/components/auth/TeacherAccountLink";
 import ToolbarLabel from "./ToolbarLabel";
 import ProviderIcon from "@/components/common/ProviderIcon";
 import type { LLMSelection } from "@/features/chat/model/protocol";
@@ -427,6 +428,7 @@ export default function ModelSelector({
   onRefresh?: () => void;
 }) {
   const { t } = useTranslation();
+  const managed = useTeacherUI();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -571,6 +573,7 @@ export default function ModelSelector({
   const disabled =
     loading ||
     (!canRefresh && (error || (options.length === 0 && !allowSystemDefault)));
+  const currentModel = managed ? (selectedOption ?? options[0])?.model_name : null;
   const label = loading
     ? t("Loading models")
     : error
@@ -579,7 +582,7 @@ export default function ModelSelector({
         : t("Models unavailable")
       : allowSystemDefault && !selectedSelection
         ? defaultLabel
-        : selectedOption?.model ||
+        : currentModel || selectedOption?.model ||
           selectedOption?.model_name ||
           t("Select model");
   const menuPlacementClass =
@@ -615,10 +618,11 @@ export default function ModelSelector({
           {error ? (
             <AlertCircle size={compact ? 14 : 16} strokeWidth={1.7} className="shrink-0" />
           ) : (
-            <ProviderIcon provider={selectedOption?.provider} size={compact ? 14 : 16} />
+            managed ? <Bot size={compact ? 14 : 16} /> :
+              <ProviderIcon provider={selectedOption?.provider} size={compact ? 14 : 16} />
           )}
-          <ToolbarLabel expanded={expanded} fullWidth>
-            <span className="min-w-0">{label}</span>
+          <ToolbarLabel expanded={expanded || managed} fullWidth>
+            <span className={managed ? "max-w-[min(170px,30vw)] truncate" : "min-w-0"}>{label}</span>
             {selectedReasoningActive && (
               <Brain
                 size={compact ? 12 : 13}
@@ -651,7 +655,14 @@ export default function ModelSelector({
               className="min-h-0 overflow-y-auto overscroll-contain py-1"
               onScroll={() => setHoveredFlyout(null)}
             >
-              {allowSystemDefault && (
+              {managed && (
+                <div className="teacher-model-links">
+                  {currentModel && <span>当前模型 · {currentModel}</span>}
+                  <a href="/account#official">官方豆包与订阅</a>
+                  <a href="/account#personal">配置个人模型</a>
+                </div>
+              )}
+              {!managed && allowSystemDefault && (
                 <button
                   type="button"
                   aria-label={defaultDetail}
@@ -690,7 +701,7 @@ export default function ModelSelector({
                   )}
                 </button>
               )}
-              {options.map((option) => {
+              {!managed && options.map((option) => {
                 const optionSelection = {
                   profile_id: option.profile_id,
                   model_id: option.model_id,

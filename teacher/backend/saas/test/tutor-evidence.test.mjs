@@ -1,0 +1,127 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtemp,rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {fixture} from './tutor-fixture.mjs'
+import {database,scoped,id} from '../db.mjs'
+const inspect=(p,k)=>p.send('tutorEvidence',{student:k.actor})
+
+test('V01 仅限名单内家庭，按成员隔离，年级切换、撤权后立即重读',async t=>{
+  const f=await fixture(t,{second:true})
+  const {parent,kids:[a,b]}=f
+  const key=await f.assign(a)
+  await f.act(a,key,'submit','9')
+  const before=await f.ledger()
+  const r=await inspect(parent,a)
+  assert.equal(r.goal.name,'小数位值')
+  assert.equal(r.summary.wrong,1)
+  assert.equal(r.summary.status,'confirm')
+  assert.equal(r.references.length,1)
+  assert.doesNotMatch(JSON.stringify(r),/prompt|answer|explanation|request|event|reason|备用|原题说明|course|history|同名|token|revision/)
+  await assert.rejects(inspect(a,a),{status:403})
+  await assert.rejects(inspect(b,a),{status:404})
+  await assert.rejects(inspect(f.other.parent,a),{status:404})
+  assert.deepEqual((await inspect(f.other.parent,f.other.kids[0])).references,[])
+  assert.equal((await inspect(parent,b)).goal.name,'绝对值')
+  assert.deepEqual(await inspect(parent,a),r)
+  await a.send('setGrade',{previous:4,grade:7})
+  assert.deepEqual((await inspect(parent,a)).references,[])
+  await a.send('setGrade',{previous:7,grade:4})
+  assert.equal((await inspect(parent,a)).summary.wrong,1)
+  f.tutor.spaces.delete(parent.space)
+  await assert.rejects(inspect(parent,a),{status:404})
+  f.tutor.spaces.add(parent.space)
+  f.update(g=>g.pack==='g4-math-1'?{...g,state:'revoked'}:g)
+  const cleared=await inspect(parent,a)
+  assert.deepEqual(cleared.references,[])
+  assert.notEqual(cleared.version,r.version)
+  assert.deepEqual(await f.ledger(),before)
+})
+
+test('V02 V03 同一题、改判、不同原题及匿名手工标签，读取没有副作用',async t=>{
+  const f=await fixture(t)
+  const {parent,kids:[a]}=f
+  const read=()=>inspect(parent,a)
+  const key=await f.assign(a)
+  const body={id:key,index:0,answer:'9',request:id()}
+  for(let i=0;i<3;i++)await a.send('submit',body)
+  await f.act(a,key,'submit','8')
+  const copy=await f.assign(a,3)
+  await f.act(a,copy,'submit','3')
+  const one=await read()
+  assert.equal(one.summary.wrong,1)
+  const second=await f.assign(a,2)
+  await f.act(a,second,'submit','5')
+  const two=await read()
+  assert.equal(two.summary.wrong,2)
+  assert.equal(two.summary.status,'strengthen')
+  await f.act(a,second,'appeal')
+  assert.equal((await read()).summary.status,'review')
+  await f.act(a,second,'decide','correct')
+  assert.equal((await read()).summary.wrong,1)
+  assert.notEqual((await read()).version,two.version)
+  const manual=await parent.send('assign',{students:[a.actor],request:id(),subject:'数学',title:'自填',questions:[{kind:'number',skill:'小数位值',prompt:'1+2',answer:'3'}]})
+  await f.act(a,manual.results[0].id,'submit','4')
+  const before=await f.ledger()
+  assert.equal((await read()).summary.wrong,1)
+  assert.deepEqual(await read(),await read())
+  assert.deepEqual(await f.ledger(),before)
+})
+
+test('V03 V10 V11 一次有效求助、复测前一秒、复发与新证据',async t=>{
+  const f=await fixture(t)
+  const {parent,kids:[,b]}=f
+  const key=await f.assign(b)
+  const read=()=>inspect(parent,b)
+  await f.act(b,key,'help')
+  await f.act(b,key,'decide','incorrect')
+  await f.act(b,key,'submit','6')
+  assert.equal((await read()).summary.wrong,0)
+  assert.equal((await read()).summary.helped,1)
+  await f.advance(7*f.day-1000)
+  assert.equal((await read()).summary.status,'wait')
+  await f.advance(1000)
+  assert.equal((await read()).summary.status,'due')
+  await f.act(b,key,'submit','99',true)
+  assert.equal((await read()).summary.status,'strengthen')
+  await f.advance(7*f.day)
+  await f.act(b,key,'submit','9',true)
+  const pass=await read()
+  assert.equal(pass.summary.status,'verified')
+  assert.deepEqual([pass.references[0].firstRound,pass.references[0].latestRound],['failed','passed'])
+  assert.equal((await f.ledger()).balance,20)
+  const next=await f.assign(b,2)
+  await f.act(b,next,'submit','12')
+  assert.equal((await read()).summary.status,'confirm')
+})
+
+test('V16 独立增量表，事务失败、重复启动、兼容回退、跨成员行权限',async t=>{
+  const f=await fixture(t,{disk:true,enabled:false})
+  const {parent,kids:[a,b]}=f
+  const before=await f.ledger()
+  await assert.rejects(inspect(parent,a),{status:404})
+  await f.restart(true)
+  const c={space:parent.space,owner:true,students:[{actor:a.actor}]}
+  await f.app.db.tx(q=>scoped(q,c,()=>q.run("INSERT INTO tutor.prefs VALUES($1,$2,'数学','preview',15,'{}',$3,1)",c.space,a.actor,id())))
+  await assert.rejects(f.app.db.tx(q=>scoped(q,{...c,owner:false,actor:a.actor},()=>q.run("UPDATE tutor.prefs SET minutes=10"))),{code:'42501'})
+  assert.deepEqual(await f.app.db.tx(q=>scoped(q,{...c,owner:false,actor:b.actor},()=>q.all('SELECT * FROM tutor.prefs'))),[])
+  await f.restart(true)
+  assert.equal((await inspect(parent,a)).summary.status,'empty')
+  await f.restart(false)
+  assert.equal((await parent.state()).tutor,undefined)
+  assert.deepEqual(await f.ledger(),before)
+
+  const path=await mkdtemp(join(tmpdir(),'tutor-migration-'))
+  t.after(()=>rm(path,{recursive:true,force:true}))
+  const db=await database(path)
+  await db.tx(q=>q.run('CREATE SCHEMA tutor'))
+  await db.tx(q=>q.run('CREATE TABLE tutor.daily (incompatible int)'))
+  await db.close()
+  await assert.rejects(database(path,{tutor:true}))
+  const recovered=await database(path)
+  try{
+    const row=await recovered.tx(q=>q.one("SELECT version,to_regclass('tutor.prefs') AS prefs FROM pilot_version"))
+    assert.deepEqual(row,{version:3,prefs:null})
+  }finally{await recovered.close()}
+})

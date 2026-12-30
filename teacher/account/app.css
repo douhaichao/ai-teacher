@@ -1,0 +1,65 @@
+body:has(.account-page) {
+  min-height:100dvh;
+  background:radial-gradient(ellipse at 12% 0%,var(--accent),transparent 65%),var(--paper);
+}
+.account-page {max-width:790px;padding-block:clamp(18px,3vw,34px) 54px}
+.account-page a {color:var(--link);text-decoration:none}
+.account-page a:hover:not(.primary) {text-decoration:underline}
+.account-page header .brand {color:var(--ink)}
+.account-page header .flex {gap:16px}
+#appearance {display:flex}
+.account-page [hidden] {display:none!important}
+.account-title,.pass-head,.account-page footer {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.account-title {margin:clamp(28px,5vw,52px) 2px 24px;flex-wrap:wrap}
+.account-title h1 {margin:0 0 4px}
+.account-title p,.columns p {color:var(--muted);margin:0;line-height:1.7;font-size:14px}
+.account-page .primary {background:var(--blue);color:#fff;border-radius:15px;padding:13px 20px;border:0;box-shadow:0 4px 10px #0570eb22;font-weight:620;min-height:48px}
+.account-page .primary:hover {filter:brightness(1.06)}
+.columns {display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+.columns .panel {box-shadow:0 20px 66px -20px #29498129,0 2px 5px #16244804;border-radius:27px;display:flex;flex-direction:column;gap:15px;min-width:0}
+.columns h2 {color:var(--ink);font-size:22px;line-height:1.4;text-align:left;margin:0}
+.account-page form label {display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--text)}
+.account-page input,.account-page select {padding:12px 14px;border-radius:14px;border:1px solid var(--border);color:var(--ink);background:var(--soft);font-size:16px;font-weight:400;min-height:46px;width:100%;min-width:0}
+.account-page input:focus,.account-page select:focus {box-shadow:0 0 0 3px var(--accent);outline:2px solid var(--primary)}
+.account-page .wide {width:100%;font-size:16px}
+#personal p:last-of-type {font-size:13px}
+.pass-head {position:relative;min-height:31px}
+.pass-head img {position:absolute;right:0;top:-18px;width:86px;filter:drop-shadow(0 8px 9px #324d781a)}
+#membership {padding-right:78px;min-height:48px}
+#plans {display:grid;gap:12px}
+#payment {text-align:center}
+#qr {display:block;width:min(210px,100%);margin:6px auto 12px;border:8px solid white;border-radius:16px}
+#paymentNote {margin-bottom:10px}
+.account-page details {border-top:1px solid var(--line);padding-top:6px}
+.account-page summary {font-size:15px;font-weight:560;color:var(--text)}
+.account-page .official details {margin-top:auto}
+#settings>details {margin:22px 4px}
+#credentials {display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#credentials p {align-self:center;color:var(--muted)}
+.account-page footer {font-size:13px;justify-content:center;flex-wrap:wrap}
+#message:empty {display:none}
+#message {position:sticky;bottom:16px;color:var(--danger);font-weight:600;text-align:center;background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:16px;box-shadow:var(--elevation)}
+@media (max-width:780px) {
+  .columns,#credentials {grid-template-columns:1fr}
+  .account-page {max-width:540px}
+  .account-page header .flex {gap:9px}
+  .account-page header .brand {font-size:18px;gap:6px}
+  .account-page header .brand img {width:30px;height:30px}
+  .account-title .primary {width:100%;text-align:center}
+  .account-page header button.text {padding-inline:3px}
+  .pass-head img {top:-10px;width:76px}
+}
+
+.columns .panel {scroll-margin-top:20px}
+#clear {margin-top:16px;font-size:14px}
+#payment {scroll-margin-block:24px}
+#activate {margin-bottom:2px}
+#username {overflow-wrap:anywhere}
+#keyFields {display:grid;gap:14px}
+#paymentError:empty {display:none}
+.account-page .model-switcher {margin:16px 0}
+#plans .plan-grid {margin-bottom:2px}
+#plans input[type=radio] {width:18px;min-height:0;height:18px;padding:0}
+.account-page header{flex-wrap:wrap}

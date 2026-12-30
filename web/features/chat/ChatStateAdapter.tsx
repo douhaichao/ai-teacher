@@ -466,6 +466,8 @@ export interface MessageItem {
 }
 
 interface SessionEntry extends Omit<ChatState, "sessionKey"> {
+  /** A delayed history read cannot reopen a turn whose DONE has already arrived. */
+  settledTurnId?: string | null;
   key: string;
   status: SessionRuntimeStatus;
   /** Runtime status underneath locally restored unsent messages. */
@@ -1469,6 +1471,7 @@ function reduce(state: ProviderState, action: Action): ProviderState {
           [action.key]: {
             ...(state.sessions[action.key] ?? createSessionEntry(action.key)),
             messages: settled,
+            settledTurnId: endedTurnId,
             isStreaming: false,
             startUnconfirmed: action.unconfirmed === true,
             currentStage: "",
@@ -1531,6 +1534,11 @@ function reduce(state: ProviderState, action: Action): ProviderState {
     }
     case "LOAD_SESSION":
     case "REVALIDATE_SESSION": {
+      const known = state.sessions[action.key];
+      if (known && action.status === "running" && action.activeTurnId &&
+          known.settledTurnId === action.activeTurnId && !known.isStreaming) {
+        return action.type === "LOAD_SESSION" ? { ...state, selectedKey: action.key } : state;
+      }
       // A stream update can be queued but not yet visible to loadSession.
       if (
         action.type === "REVALIDATE_SESSION" &&
@@ -3185,7 +3193,7 @@ export function ChatStateAdapterProvider({
       if (unmountedRef.current) return;
       const generation = runtimeGeneration.current;
       const reconcileFrom = options?.reconcileFrom;
-      const runner = reconcileFrom ? runnersRef.current.get(sessionId) : undefined;
+      const runner = runnersRef.current.get(sessionId);
       const frameCount = runner?.frameCount;
       const epoch = sessionEpochsRef.current.get(sessionId);
       const session = await getSession(sessionId, options?.signal);
@@ -3198,7 +3206,12 @@ export function ChatStateAdapterProvider({
         return;
       }
       // Frames received during the fetch can still be queued for rendering.
-      if (reconcileFrom && (runner !== runnersRef.current.get(sessionId) || runner?.frameCount !== frameCount)) return;
+      if (runner !== runnersRef.current.get(sessionId) || runner?.frameCount !== frameCount) {
+        // A new conversation can finish while its first URL is being hydrated.
+        // Select the live transcript instead of replacing it with a stale snapshot.
+        if (!options?.revalidate) dispatch({ type: "SELECT_SESSION", key: sessionId });
+        return;
+      }
       const key = session.session_id || session.id;
       // Drop a stale response before hydrating it or asking for a replay.
       if (
@@ -3276,6 +3289,10 @@ export function ChatStateAdapterProvider({
         loadedStatus,
         activeTurn?.turn_id || activeTurn?.id,
       );
+      if (loadedTurnId && loadedTurnId === local?.settledTurnId && !local.isStreaming) {
+        if (!options?.revalidate) dispatch({ type: "SELECT_SESSION", key });
+        return local.messages;
+      }
       if (reconcileFrom && !loadedTurnId && loadedStatus !== "running") {
         pendingSubmissionIdsRef.current.delete(key);
         pendingRegenerateRef.current.delete(key);
@@ -3492,6 +3509,47 @@ export function ChatStateAdapterProvider({
       failedRecords: readFailedSubmissions(draftFailedSubmissionKey()),
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Managed replies are delivered in one chunk. If a new conversation lost its
+  // final frame, settle only on proof that this exact reply has been persisted.
+  // Never re-submit the prompt or infer completion from silence.
+  useEffect(() => {
+    if (!document.cookie.split(/;\s*/).includes("teacher_ui=1")) return;
+    const key = state.selectedKey;
+    const entry = key ? state.sessions[key] : undefined;
+    const turn = entry?.activeTurnId;
+    const last = entry?.messages.at(-1);
+    if (!key || !turn || !entry?.sessionId || !entry.isStreaming ||
+        last?.role !== "assistant" || !last.content ||
+        hasPendingAskUserInMessages(entry.messages, turn)) return;
+    const controller = new AbortController();
+    const check = async () => {
+      const runner = runnersRef.current.get(key);
+      const frames = runner?.frameCount;
+      const detail = await getSession(key, controller.signal);
+      if (controller.signal.aborted || stateRef.current.sessions[key] !== entry ||
+          runner !== runnersRef.current.get(key) || runner?.frameCount !== frames ||
+          (detail.status !== "completed" && detail.status !== "idle") ||
+          detail.active_turns?.some(t => t.status === "running")) return;
+      const reply = detail.messages.at(-1);
+      if (reply?.role !== "assistant" ||
+          (reply.trace?.turn_id ?? reply.metadata?.turn_id) !== turn) return;
+      if (runner) {
+        handleRunnerEvent(runner, {
+          type: "done", session_id: key, turn_id: turn, timestamp: Date.now() / 1000,
+          source: "transport", stage: "", content: "",
+          metadata: { status: "completed", assistant_message_id: reply.id,
+            user_message_id: detail.messages.at(-2)?.id },
+        });
+      } else {
+        dispatch({ type: "STREAM_END", key, turnId: turn, status: "completed" });
+      }
+    };
+    const timer = setTimeout(() => void check().catch(() => {
+      // The normal idle watchdog still owns connection recovery.
+    }), 3500);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [state.selectedKey, state.sessions, handleRunnerEvent]);
 
   // Idle recovery: if a streaming session receives no events for the
   // configured window (default 180s, set in Settings > Model configuration), re-subscribe

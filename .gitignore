@@ -287,6 +287,36 @@ dmypy.json
 *.sqlite
 *.sqlite3
 
+# Local Zhiban data, database exports and deployment credentials
+.ai-teacher/
+.ai-teacher-backups/
+/storage/service/
+/storage/accounts/
+**/ops-mysql/
+**/classroom-ark
+**/secrets/bridge
+**/bridge.clixml
+**/merchant-check-*/
+**/personal-model.key
+**/auth_secret
+**/ssh.json
+**/重要文件.txt
+*.sql.gz
+*.sql.bak
+*.dump
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
+
+# Public database scripts. Keep exports, private configuration and backups outside this tree.
+/docs/script/**
+!/docs/script/**/
+!/docs/script/README.md
+!/docs/script/**/[0-9][0-9]-*.sql
+
 # ============================================
 # Compressed Files
 # ============================================

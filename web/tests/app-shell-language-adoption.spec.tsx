@@ -66,3 +66,19 @@ it("keeps a browser's French UI choice while adopting its missing output prefere
   expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('fr')
   expect(localStorage.getItem(RESPONSE_LANGUAGE_STORAGE_KEY)).toBe('uk')
 })
+
+it('defaults the managed workspace to Chinese, preserving explicit language choices', async () => {
+  document.cookie = 'teacher_ui=1; path=/'
+  try {
+    render(<AppShellProvider><LanguageProbe /></AppShellProvider>)
+    await waitFor(() => expect(screen.getByTestId('language')).toHaveTextContent('zh'))
+    expect(localStorage.getItem(RESPONSE_LANGUAGE_STORAGE_KEY)).toBe('zh')
+    cleanup()
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en')
+    render(<AppShellProvider><LanguageProbe /></AppShellProvider>)
+    await waitFor(() => expect(screen.getByTestId('language')).toHaveTextContent('en'))
+    expect(localStorage.getItem(RESPONSE_LANGUAGE_STORAGE_KEY)).toBe('zh')
+  } finally {
+    document.cookie = 'teacher_ui=; Max-Age=0; path=/'
+  }
+})

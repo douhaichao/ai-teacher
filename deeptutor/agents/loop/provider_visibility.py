@@ -70,6 +70,12 @@ def provider_label(pipeline: Any) -> tuple[str, str]:
     provider = str(getattr(pipeline, "binding", "") or "").strip() or "unknown"
     model = str(getattr(pipeline, "model", "") or "").strip()
     base_url = str(getattr(pipeline, "base_url", "") or "").strip()
+    if model == "ai-teacher" and base_url.startswith("http://127.0.0.1:"):
+        from deeptutor.multi_user.personal_models import workspace_provider
+
+        bound = workspace_provider.get()
+        if bound is not None:
+            return ("官方豆包" if bound[1].get("name") == "官方豆包" else "个人模型"), model
     if base_url:
         try:
             host = urlparse(base_url).netloc
@@ -198,6 +204,19 @@ def failure_message(
     with no provider, no cause and no hint that an alternative is configured.
     """
     status = getattr(exc, "status_code", None)
+    if model == "ai-teacher" and provider in ("个人模型", "官方豆包"):
+        # The managed gateway only forwards its own safe messages. Never expose
+        # an internal URL or a provider's raw exception in the workspace.
+        body = _error_body(exc)
+        if body.get("type") == "teacher_error" and isinstance(body.get("message"), str):
+            return body["message"][:180]
+        if status == 401:
+            return "模型设置已过期，请在「模型与订阅」中重新选择。"
+        if status == 429:
+            return "请求过快或使用额度不足，请稍后再试或检查剩余额度。"
+        if provider == "个人模型":
+            return "个人模型调用失败，请在「模型与订阅」中核对 Key、模型权限和余额。未扣官方额度。"
+        return "官方豆包暂时不可用，请检查订阅和剩余额度后重试。"
     if reason is None:
         reason = failure_reason(exc)
     if isinstance(exc, LLMRateLimitError):

@@ -1,0 +1,48 @@
+/* The gateway serves this sheet only to 知伴-AI私教 workspaces. */
+:root:not(.dark):not(.theme-glass) {
+  --background:#fff; --foreground:#171c28; --card:#fff; --card-foreground:#171c28;
+  --primary:#0876ed; --primary-foreground:#fff; --ring:#0876ed;
+  --secondary:#f5f6fa; --secondary-foreground:#344058; --muted:#f4f7fb;
+  --muted-foreground:#637087; --accent:#eaf3ff; --accent-foreground:#0067d6;
+  --border:#e7ebf2; --input:#d9e0eb; --shadow-raised:0 12px 38px #2949811c;
+}
+:root.dark:not(.theme-glass) {
+  --background:#17191e; --foreground:#f3f5fa; --card:#1e2026; --card-foreground:#f3f5fa;
+  --primary:#2286fb; --primary-foreground:#fff; --ring:#72b8ff;
+  --secondary:#101114; --secondary-foreground:#d6deed; --muted:#282b34;
+  --muted-foreground:#a8b4c9; --accent:#203852; --accent-foreground:#72b8ff;
+  --border:#373b46; --input:#484f5f;
+}
+[data-desktop-sidebar] aside { border-inline-end:1px solid var(--border) }
+[data-desktop-shell] { font-family:"Geist Variable","Microsoft YaHei","PingFang SC",system-ui,sans-serif }
+.teacher-home { display:flex;align-items:center;gap:8px;font-size:17px;font-weight:650;color:var(--foreground) }
+
+.teacher-choice {
+  width:100%;height:100%;overflow:auto;display:flex;padding:clamp(18px,4vw,48px);
+  background:radial-gradient(ellipse at 50% 37%,var(--secondary),transparent 68%);
+}
+.teacher-choice section {margin:auto;width:min(100%,680px);text-align:center;color:var(--foreground)}
+.teacher-choice h1 {font-size:clamp(23px,3vw,30px);letter-spacing:-.03em;font-weight:650}
+.teacher-choice p {font-size:14px;color:var(--muted-foreground);margin-top:8px;line-height:1.7}
+.teacher-choice section>a {font-size:13px;color:var(--muted-foreground)}
+.teacher-choice [role=alert] {margin-bottom:12px;color:var(--destructive)}
+.teacher-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:28px 0 18px;gap:18px}
+.teacher-options article {
+  display:flex;flex-direction:column;border-radius:22px;text-align:left;border:1px solid var(--border);
+  padding:clamp(18px,2.3vw,28px);background:var(--card);box-shadow:0 12px 30px #193c6309;
+}
+.teacher-options article:first-child {border-color:color-mix(in srgb,var(--primary) 34%,var(--border))}
+.teacher-options article>svg {color:var(--primary);margin-bottom:14px}
+.teacher-options h2 {font-size:19px;font-weight:640}
+.teacher-options p {flex:1;margin-bottom:15px}
+.teacher-options strong {font-weight:530;font-size:13px;margin-bottom:14px}
+.teacher-options a,.teacher-options button {
+  display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;cursor:pointer;
+  font-size:14px;font-weight:600;padding:12px;color:var(--accent-foreground);background:var(--accent);
+}
+.teacher-options article:first-child :is(a,button) {color:var(--primary-foreground);background:var(--primary)}
+.teacher-options :is(button,a):hover {filter:brightness(1.06)}
+.teacher-model-links {display:grid;padding:0 6px}
+.teacher-model-links span {font-size:12px;color:var(--muted-foreground);overflow-wrap:anywhere;padding:8px;border-bottom:1px solid var(--border)}
+.teacher-model-links a {padding:7px;border-radius:8px;font-size:13px;color:var(--accent-foreground)}
+.teacher-model-links a:hover {background:var(--accent)}

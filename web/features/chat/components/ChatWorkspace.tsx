@@ -82,7 +82,6 @@ import {
 } from "@/context/GeogebraTabContext";
 import { Archive, PanelRight } from "lucide-react";
 import ChatSessionMenu from "@/features/chat/components/ChatSessionMenu";
-import ChatAnniversaryEffect from "@/features/chat/components/ChatAnniversaryEffect";
 import HeaderActionButton from "@/features/chat/components/HeaderActionButton";
 import { ChatLocation } from "@/features/chat/components/ChatLocation";
 import { CrumbRename } from "@/components/layout/LocationCrumbs";
@@ -124,6 +123,7 @@ import {
 } from "@/lib/ask-user-state";
 import { notify } from "@/lib/notifications";
 import { copyText } from "@/lib/clipboard";
+import { useTeacherUI } from "@/components/auth/TeacherAccountLink";
 import { CAPABILITY_LABEL } from "@/lib/capability-routes";
 import { useChatAutoScroll } from "@/hooks/useChatAutoScroll";
 import { useContextBudget } from "@/hooks/useContextBudget";
@@ -376,6 +376,7 @@ export default function ChatWorkspace() {
   }, [targetMessageId]);
   const requestedWorkspaceId = useActiveWorkspaceId() || null;
   const { t } = useTranslation();
+  const teacher = useTeacherUI();
   const storedResponseLanguage = useSyncExternalStore(
     subscribeResponseLanguage,
     readStoredResponseLanguage,
@@ -3265,7 +3266,6 @@ export default function ChatWorkspace() {
                         <LayoutChatGreeting fallback={t(welcomeGreeting)} />
                       </h1>
                     </div>
-                    <ChatAnniversaryEffect hasMessages={hasMessages} />
                   </div>
                 </div>
               ) : (
@@ -3413,7 +3413,9 @@ export default function ChatWorkspace() {
                       aria-hidden="true"
                     />
                     <span className="min-w-0 flex-1 text-[12px] leading-[1.5] text-[var(--foreground)]">
-                      {state.submissionNoLlmAccess
+                      {state.submissionNoLlmAccess && teacher
+                        ? <a className="underline" href="/account">模型暂不可用，点击选择官方豆包或配置个人 Key</a>
+                        : state.submissionNoLlmAccess
                         ? t(
                             "Your account doesn't have {{model}} assigned yet. Please contact your administrator to get access.",
                             { model: t(CAPABILITY_LABEL.llm) },

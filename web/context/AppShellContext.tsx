@@ -226,6 +226,11 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
       // split has `deeptutor-language` and no `deeptutor-response-language` —
       // and returning here on the first alone locked it out of ever adopting
       // the account's model output language.
+      // The managed workspace defaults to Chinese. Keep explicit language preferences.
+      if (document.cookie.split(/;\s*/).includes("teacher_ui=1")) {
+        if (!hasStoredLanguage()) writeStoredLanguage("zh");
+        if (!hasStoredResponseLanguage()) writeStoredResponseLanguage(readStoredLanguage());
+      }
       const hadLanguageAtStart = hasStoredLanguage();
       if (hadLanguageAtStart && !cancelled) {
         setLanguageState(readStoredLanguage());

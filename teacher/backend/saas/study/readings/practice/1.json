@@ -1,0 +1,134 @@
+[
+ {
+  "id": "en-p26",
+  "lang": "en",
+  "title": "Can and Can't",
+  "pages": [
+   "I can't knit, cats can't write, fish can't blink... ... pigs can't fly! Dogs can't dance, ants can't read, crows can't sing... ... monkeys can't cook! But, monkeys can swing! Crows can caw... ants can bite... dogs can bark! Pigs can eat, fish can swim, cats can jump... and I can read!"
+  ],
+  "license": "4.0",
+  "credit": "Radha HS · Pratham Books / StoryWeaver · 原文重新分页",
+  "source": "https://github.com/global-asp/pb-source/blob/master/en/0026_can-and-can-t.md",
+  "kind": "英语故事",
+  "grade": 1,
+  "difficulty": 1,
+  "caption": "英语故事 · 50 词"
+ },
+ {
+  "id": "en-p104",
+  "lang": "en",
+  "title": "I lost my bat! I found my bat!",
+  "pages": [
+   "I can't find my bat, it's lost! It's not behind the door. It's not on the shelf. It's not under the bed either. It's not in the box. It's not in the loft. I can't find it anywhere!"
+  ],
+  "license": "4.0",
+  "credit": "Meera Tendolkar · Niranjana C · Pratham Books / StoryWeaver · 原文重新分页",
+  "source": "https://github.com/global-asp/pb-source/blob/master/en/0104_i-lost-my-bat-i-found-my-bat.md",
+  "kind": "英语故事",
+  "grade": 1,
+  "difficulty": 0,
+  "caption": "英语故事 · 38 词"
+ },
+ {
+  "id": "en-p118",
+  "lang": "en",
+  "title": "Why, Oh Why!",
+  "pages": [
+   "Eyes are red. Why, oh why? Nose just runs. Wipe it dry. Cheeks feel hot. Touch me not! Throat is sore. No water nearby! Mouth goes round. Why, oh why? Air all gone. Why, oh why? Now, what shall we do? Use the thread. Tie the balloon. You blow the balloon. Your turn now."
+  ],
+  "license": "4.0",
+  "credit": "Richa Bhaskar · Pratham Books / StoryWeaver · 原文重新分页",
+  "source": "https://github.com/global-asp/pb-source/blob/master/en/0118_why-oh-why.md",
+  "kind": "英语故事",
+  "grade": 1,
+  "difficulty": 2,
+  "caption": "英语故事 · 54 词"
+ },
+ {
+  "id": "en-p144",
+  "lang": "en",
+  "title": "The cat and the monkey",
+  "pages": [
+   "Once there lived a granny, mamma, a kid. Then a monkey sneaked through the window and ate up the fruits. The cat ate up the fruits in the garden. That's all."
+  ],
+  "license": "4.0",
+  "credit": "Vivaan M · Pratham Books / StoryWeaver · 原文重新分页",
+  "source": "https://github.com/global-asp/pb-source/blob/master/en/0144_the-cat-and-the-monkey.md",
+  "kind": "英语故事",
+  "grade": 1,
+  "difficulty": 0,
+  "caption": "英语故事 · 31 词"
+ },
+ {
+  "id": "en-p169",
+  "lang": "en",
+  "title": "Eat and Share",
+  "pages": [
+   "Do not waste food, please be humble, Look at the beggar children, with no food, their tummy must rumble! The children on the street, dream about the food that you do not eat. The food that you throw away, could give someone a happiness ray!"
+  ],
+  "license": "4.0",
+  "credit": "Nirvaan Pahwa · Pratham Books / StoryWeaver · 原文重新分页",
+  "source": "https://github.com/global-asp/pb-source/blob/master/en/0169_eat-and-share.md",
+  "kind": "英语故事",
+  "grade": 1,
+  "difficulty": 1,
+  "caption": "英语故事 · 45 词"
+ },
+ {
+  "id": "en-a122",
+  "lang": "en",
+  "title": "I love to read",
+  "pages": [
+   "I love to read Who can I read for? The baby is sleeping Who can I read for? Mom and grandmother are cooking Who can I read for? Father and grandfather are fixing the car Who can I read for? I will sit and read for myself"
+  ],
+  "license": "3.0",
+  "credit": "Letta Machoga · African Storybook · 原文重新分页",
+  "source": "https://github.com/global-asp/asp-source/blob/master/en/0122_i-love-to-read.md",
+  "kind": "英语故事",
+  "grade": 1,
+  "difficulty": 1,
+  "caption": "英语故事 · 47 词"
+ },
+ {
+  "id": "zh-newseed",
+  "lang": "zh",
+  "title": "发芽的那只杯子",
+  "pages": [
+   "小满把两颗绿豆放进两个小杯。她给杯子画上笑脸，一只笑脸朝门，一只笑脸朝窗。第三天，窗边的小豆子伸出了白白的小尾巴。小满跑去看门边的杯子，纸巾干了。她添了些水。过了两天，门边的豆子也伸出了小尾巴。"
+  ],
+  "kind": "综合阅读",
+  "credit": "家庭学习桌原创阅读理解。场景和记录为练习设计。",
+  "source": null,
+  "grade": 1,
+  "difficulty": 1,
+  "caption": "综合阅读 · 86 字"
+ },
+ {
+  "id": "zh-newcoat",
+  "lang": "zh",
+  "title": "一件会走的雨衣",
+  "pages": [
+   "下雨了，小雨在门口等妈妈。远处走来一件大大的黄雨衣，下面怎么有四只脚？风一吹，雨衣掀起一个小角，露出弟弟的红鞋子。妈妈和弟弟来接她啦！小雨也钻进了雨衣。回家的路上，黄雨衣下面有了六只脚。"
+  ],
+  "kind": "综合阅读",
+  "credit": "家庭学习桌原创阅读理解。场景和记录为练习设计。",
+  "source": null,
+  "grade": 1,
+  "difficulty": 1,
+  "caption": "综合阅读 · 82 字"
+ },
+ {
+  "id": "zh-newbell",
+  "lang": "zh",
+  "title": "铃铛响了",
+  "pages": [
+   "门上一只小铃铛，谁推门，它就唱歌。早上，奶奶去买菜，铃铛响了一回。中午，小禾在屋里画画，忽然听见叮当一声。他急忙跑去帮奶奶提菜。咦，门口只有一只小花猫，正用爪子扒门呢。小禾笑了，把门轻轻拉开。没过多久，叮当，又一声。这一回，门缝里先挤进来一把绿油油的小葱。"
+  ],
+  "kind": "综合阅读",
+  "credit": "家庭学习桌原创阅读理解。场景和记录为练习设计。",
+  "source": null,
+  "grade": 1,
+  "difficulty": 2,
+  "caption": "综合阅读 · 108 字"
+ }
+]

@@ -9,8 +9,8 @@ import {
   useState,
   Suspense,
 } from "react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
+import { TEACHER_NAME, useTeacherUI } from "@/components/auth/TeacherAccountLink";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
@@ -18,11 +18,6 @@ import { PageChromeProvider } from "./PageChrome";
 import { useTranslation } from "react-i18next";
 import { useDevice } from "@/hooks/useDevice";
 import type { ReactNode } from "react";
-
-const ModelGoPromoCard = dynamic(
-  () => import("@/components/sidebar/ModelGoPromoCard").then((module) => module.ModelGoPromoCard),
-  { ssr: false },
-);
 
 /* Lets the sidebar dismiss the drawer after a nav click without threading
    a callback through every sidebar component. Null on
@@ -64,6 +59,15 @@ interface AppShellProps {
 export default function AppShell({ sidebar, pageBar, tabBar, children, homeHref = "/" }: AppShellProps) {
   const { t } = useTranslation();
   const pathname = usePathname();
+  const teacher = useTeacherUI();
+  useEffect(() => {
+    if (!teacher) return;
+    const previous = document.title;
+    document.title = TEACHER_NAME;
+    return () => {
+      if (document.title === TEACHER_NAME) document.title = previous;
+    };
+  }, [teacher, pathname]);
   const { isMobile } = useDevice();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -91,6 +95,7 @@ export default function AppShell({ sidebar, pageBar, tabBar, children, homeHref 
 
   return (
     <SidebarDrawerContext.Provider value={drawer}>
+      {teacher && <link rel="stylesheet" href="/account/workspace.css" precedence="teacher" />}
       {/* dvh, not vh: iOS Safari's 100vh includes the retracted address bar, so
           a vh-sized shell pushes the composer under it. */}
       <div data-desktop-shell className="flex h-dvh overflow-hidden">
@@ -130,23 +135,30 @@ export default function AppShell({ sidebar, pageBar, tabBar, children, homeHref 
             >
               <Menu size={18} strokeWidth={1.7} />
             </button>
-            <Link href={homeHref} className="flex items-center gap-1.5">
-              <Image
-                src="/brand/color-logo.png"
-                alt="DeepTutor"
-                width={20}
-                height={20}
-                className="h-5 w-5"
-              />
-              <Image
-                src="/brand/color-word.png"
-                alt="DeepTutor"
-                width={1200}
-                height={310}
-                sizes="120px"
-                className="h-[18px] w-auto"
-              />
-            </Link>
+            {teacher ? (
+              <a href="/" className="teacher-home">
+                <Image src="/mark.svg" alt="" width={26} height={26} unoptimized />
+                {TEACHER_NAME}
+              </a>
+            ) : (
+              <Link href={homeHref} className="flex items-center gap-1.5">
+                <Image
+                  src="/brand/color-logo.png"
+                  alt="DeepTutor"
+                  width={20}
+                  height={20}
+                  className="h-5 w-5"
+                />
+                <Image
+                  src="/brand/color-word.png"
+                  alt="DeepTutor"
+                  width={1200}
+                  height={310}
+                  sizes="120px"
+                  className="h-[18px] w-auto"
+                />
+              </Link>
+            )}
           </div>
 
           {/* The bar and the page share slots: a page header hands its
@@ -161,7 +173,6 @@ export default function AppShell({ sidebar, pageBar, tabBar, children, homeHref 
           </PageChromeProvider>
           {tabBar}
         </main>
-        <ModelGoPromoCard />
       </div>
     </SidebarDrawerContext.Provider>
   );

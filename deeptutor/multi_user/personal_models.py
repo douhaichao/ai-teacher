@@ -28,12 +28,19 @@ and a partner turn keeps inheriting the login of the human who owns it.
 
 from __future__ import annotations
 
+from contextvars import ContextVar
 from typing import Any
 
 from deeptutor.services.config.model_catalog import ModelCatalogService
 from deeptutor.services.model_selection.llm import declared_reasoning_levels, saved_window_fields
 
 from .paths import get_owner_path_service
+
+# Optional request-scoped provider supplied by the Zhiban gateway.
+# No credentials from the gateway are written to an owner's catalog.
+workspace_provider: ContextVar[tuple[str, dict[str, Any]] | None] = ContextVar(
+    "workspace_provider", default=None
+)
 
 _CODEX_MANAGED_BY = "openai_codex_oauth"
 
@@ -73,6 +80,9 @@ def _personal_catalog_profiles() -> list[dict[str, Any]]:
     user = get_current_user_or_none()
     if user is None or user.is_admin:
         return []
+    provider = workspace_provider.get()
+    if provider is not None and provider[0] == user.id:
+        return [provider[1]]
     service = owner_catalog_service()
     # Checked rather than loaded blind: ``load()`` writes a default catalog
     # when the file is absent, and a user who never touched Codex should not

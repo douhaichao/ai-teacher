@@ -1,0 +1,13 @@
+:root{color-scheme:light dark;--paper:#f4f6fa;--surface:#fff;--ink:#172539;--soft:#526378;--line:#dce4ee;--accent:#075fca;--tint:#eaf4ff}
+@media(prefers-color-scheme:dark){:root{--paper:#111720;--surface:#19222e;--ink:#e9f1fc;--soft:#b5c4d9;--line:#334459;--accent:#88c5ff;--tint:#183858}}
+*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);font:16px/1.85 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;margin:0}
+header,main{max-width:900px;margin:auto;padding:0 clamp(12px,3vw,28px)}header,footer,nav,.brand{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,footer{justify-content:space-between;padding-block:21px}a{color:var(--accent);text-underline-offset:4px;overflow-wrap:anywhere}a:hover{text-decoration:underline}
+header a,nav a{display:flex;align-items:center;text-decoration:none;min-height:44px}header>a:last-child{font-size:14px}.brand{font-size:20px;font-weight:720;letter-spacing:-.7px;color:var(--ink)}
+nav{margin-bottom:16px;gap:4px}nav a{font-size:15px;padding-inline:13px;color:var(--soft);border-radius:14px}nav a[aria-current]{background:var(--tint);color:var(--accent);font-weight:650}
+article{padding:clamp(18px,5vw,50px);background:var(--surface);border-radius:24px;box-shadow:0 4px 24px #19366408;overflow-wrap:anywhere}
+h1,h2{line-height:1.38;margin:0}h1{font-size:clamp(25px,5vw,34px)}h2{font-size:20px;margin-bottom:13px}p{margin:12px 0 0}section{margin-top:30px;scroll-margin-block:18px}
+.meta,footer{font-size:13px;color:var(--soft)}.meta{margin-top:8px}.summary{padding:15px 19px;border-radius:16px;background:var(--tint);margin:22px 0 14px}
+details{border-bottom:1px solid var(--line);padding-bottom:8px}summary{cursor:pointer;color:var(--accent);line-height:44px}li a{display:inline-block;min-height:40px}
+@media(max-width:520px){header{padding-block:10px}nav a{font-size:14px;padding-inline:9px}body{font-size:15px}article{border-radius:18px}h2{font-size:18px}}
+@media print{header,nav,details,footer a:last-child{display:none}body,article{background:white;color:black;box-shadow:none}article{padding:0}h2{break-after:avoid}a{color:inherit}}

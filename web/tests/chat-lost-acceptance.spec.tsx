@@ -1332,3 +1332,47 @@ it("does not unlock an outline for one of two starts", async () => {
   expect(markers()).toMatchObject([{ submissionId: "unknown" }]);
   expect(hold()).toBe("unconfirmed");
 });
+
+it.each(["matching", "other", "running", "delayed"] as const)(
+  "handles a fast managed reply with a %s session snapshot",
+  async (snapshot) => {
+    document.cookie = "teacher_ui=1; Path=/";
+    try {
+      open();
+      await act(async () => { void chat.sendMessage("6 x 7"); });
+      await advance(400);
+      const socket = SilentSocket.all.at(-1)!;
+      const frame = (seq: number, type: string, content = "", metadata = {}) =>
+        socket.receive({
+          type, content, metadata, seq, source: "chat", stage: "responding",
+          turn_id: "t1", session_id: "s1", timestamp: Date.now() / 1000,
+        });
+      await act(async () => { frame(1, "session", "", { session_id: "s1", turn_id: "t1" }); });
+      await act(async () => { frame(2, "content", "42"); });
+      await advance(100);
+      expect(chat.state.messages.at(-1)?.content).toBe("42");
+      expect(chat.state.isStreaming).toBe(true);
+      const running = snapshot === "running" || snapshot === "delayed";
+      serverHas(running ? "running" : "completed", [
+        row(1, "user", "6 x 7"),
+        { ...row(2, "assistant", "42"), trace: { turn_id: snapshot === "other" ? "t0" : "t1" } },
+      ], running ? "t1" : undefined);
+      if (snapshot === "delayed") {
+        await act(async () => { frame(3, "done", "", { status: "completed", user_message_id: 1, assistant_message_id: 2 }); });
+        await advance(100);
+        expect(chat.state.isStreaming).toBe(false);
+        await act(async () => { await chat.loadSession("s1"); });
+      }
+      await advance(4000);
+      expect(sent("start_turn")).toHaveLength(1);
+      expect(chat.state.isStreaming).toBe(snapshot === "other" || snapshot === "running");
+      if (!chat.state.isStreaming) {
+        await act(async () => { void chat.sendMessage("follow-up"); });
+        await advance(400);
+        expect(sent("start_turn").map(item => item.content)).toEqual(["6 x 7", "follow-up"]);
+      }
+    } finally {
+      document.cookie = "teacher_ui=; Max-Age=0; Path=/";
+    }
+  },
+);

@@ -152,3 +152,31 @@ temp/
 # ============================================
 LICENSE
 Communication.md
+
+# Local Zhiban data, database exports and deployment credentials
+.ai-teacher/
+.ai-teacher-backups/
+/storage/service/
+/storage/accounts/
+**/ops-mysql/
+**/classroom-ark
+**/secrets/bridge
+**/bridge.clixml
+**/merchant-check-*/
+**/personal-model.key
+**/auth_secret
+**/ssh.json
+**/重要文件.txt
+*.sql.gz
+*.sql.bak
+*.dump
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
+
+# The upstream image does not run the managed Zhiban services.
+teacher/
+/docs/script/

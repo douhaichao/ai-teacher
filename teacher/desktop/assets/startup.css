@@ -1,0 +1,12 @@
+:root {color-scheme:light dark}
+body {display:grid;place-items:center;min-height:100vh;margin:0;background:#f4f7fe;color:#152239;font:16px system-ui,"Microsoft YaHei UI",sans-serif}
+main {max-width:440px;padding:32px;text-align:center}
+h1 {margin:16px 0 8px;font-size:24px}
+p {line-height:1.8;color:#566886}
+.progress {margin:26px auto;border-radius:8px;overflow:hidden;width:146px;background:#5496e828}
+.progress::before {display:block;content:"";width:40%;height:4px;border-radius:8px;background:#238cff;animation:pulse 1.1s ease-in-out infinite alternate}
+@keyframes pulse {to {transform:translateX(150%)}}
+.failed .progress,.retry {display:none}
+.failed .retry {display:inline-block;padding:10px 22px;border-radius:12px;background:#0766df;color:white;text-decoration:none}
+@media(prefers-color-scheme:dark) {body {background:#141c2e;color:#f0f5ff}p {color:#bfcae1}}
+@media(prefers-reduced-motion:reduce) {.progress::before {animation:none;width:100%}}
