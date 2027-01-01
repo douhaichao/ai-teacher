@@ -105,7 +105,7 @@ test('公网 · 操作权限、精确账号、二次确认、密钥选择和未�
     return async(path,b={},expected=200,extra={})=>{
       const req=Readable.from([Buffer.from(JSON.stringify(b))])
       req.method='POST'
-      req.headers={host:'s.xiats.com',origin:site,'x-real-ip':'192.0.2.1',cookie,'x-session-stamp':stamp,'content-type':'application/json',...extra}
+      req.headers={host:'study.invalid',origin:site,'x-real-ip':'192.0.2.1',cookie,'x-session-stamp':stamp,'content-type':'application/json',...extra}
       const res={setHeader(n,v){if(n==='Set-Cookie')cookie=v[0].split(';')[0]},writeHead(n){this.code=n},end(v){this.body=JSON.parse(v)}}
       await portal.handle(req,res,path.startsWith('/')?path:'/v1/'+path)
       assert.equal(res.code,expected,path+' '+(res.body.error||''))

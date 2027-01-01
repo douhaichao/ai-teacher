@@ -37,7 +37,7 @@ test('A17 · 磁盘库切换、资料中断、授权撤回、迟到通知失败�
   }
   async function stub(url,{body,headers}){
     requests++
-    assert.equal(url,'https://www.xiats.com/api/pay/deeptutor/create')
+    assert.equal(url,'https://pay.invalid/create')
     verify(key,'create',Object.fromEntries(new Headers(headers)),body,now())
     const {trade,amount}=JSON.parse(body)
     const raw=JSON.stringify({trade,amount,qr:'https://api.xunhupay.com/mock.png'})

@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Lora } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import "@/features/ui-layout/classic/classic.css";
@@ -17,14 +16,16 @@ import { I18nClientBridge } from "@/i18n/I18nClientBridge";
 
 // Geist matches the public site (deeptutor.info) and stays crisp at the
 // small UI sizes the composer/toolbars use, unlike the rounder Jakarta.
-const fontSans = Geist({
-  subsets: ["latin"],
+const fontSans = localFont({
+  src: "../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+  weight: "100 900",
   display: "swap",
   variable: "--font-sans",
 });
 
-const fontSerif = Lora({
-  subsets: ["latin"],
+const fontSerif = localFont({
+  src: "../node_modules/@fontsource-variable/lora/files/lora-latin-wght-normal.woff2",
+  weight: "400 700",
   display: "swap",
   variable: "--font-serif",
   // Only the few editorial surfaces use it; preloading it on every route

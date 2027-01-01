@@ -19,7 +19,7 @@ def build(base, destination):
                 p = folder / name
                 if p.is_symlink() or p.resolve() != p.absolute():
                     raise ValueError("Unexpected directory link")
-                if name in {"__pycache__", "route-cache", ".git", ".ai-teacher"} or (
+                if name in {"__pycache__", "route-cache", ".git", ".ai-teacher", "private-runtime"} or (
                         name == "cache" and folder.name == ".next"):
                     dirs.remove(name)
             for name in sorted(files):
@@ -27,7 +27,7 @@ def build(base, destination):
                 rel = p.relative_to(base)
                 if (name in private or name == "PG_VERSION" or name.startswith(".env")
                         or p.suffix.lower() in omit or p.is_symlink() or not p.is_file()):
-                    raise ValueError("Unexpected private/runtime file " + str(rel))
+                    raise ValueError("Unexpected private/runtime file")
                 archive.write(p, rel.as_posix())
                 size += p.stat().st_size
         print("Files:", len(archive.filelist), "Unpacked bytes:", size, flush=True)

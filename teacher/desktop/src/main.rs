@@ -51,7 +51,7 @@ impl Session {
     }
     fn title(&self) -> String {
         let mode = if self.site() == Site::Online {
-            "线上站点 s.xiats.com · 真实收款"
+            "线上站点 已配置的官方站点 · 真实收款"
         } else {
             "本机 · 收款关闭"
         };
@@ -68,7 +68,7 @@ impl Session {
         let active = self.clone();
         let site = self.site();
         if site == Site::Online {
-            let _ = window.eval("document.querySelector('p').textContent='正在连接 s.xiats.com…'");
+            let _ = window.eval("document.querySelector('p').textContent='正在连接 已配置的官方站点…'");
         }
         thread::spawn(move || {
             let connected = site == Site::Online || active.local.connect();
@@ -198,6 +198,10 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
 
 fn main() {
     let mode = env::args().nth(1).unwrap_or_default();
+    if matches!(mode.as_str(), "--online" | "--smoke-online") && !policy::configure_online() {
+        eprintln!("Online mode requires a valid HTTPS deployment origin");
+        std::process::exit(2);
+    }
     let session = Arc::new(Session::new(&mode));
     let mut context = tauri::generate_context!();
     if session.smoke {

@@ -206,7 +206,11 @@ for(const live of [false,true]){
     const home=await page('/')
     assert.equal(home.status,200)
     assert.ok(home.html.includes('data-teacher="'+(live?'public':'local')+'"'))
-    assert.ok(home.html.includes('href="https://s.xiats.com/"'))
+    const canonical=live?'https://study.invalid/':'/'
+    assert.ok(home.html.includes('<link rel="canonical" href="'+canonical+'">'))
+    assert.ok(home.html.includes('property="og:url" content="'+canonical+'">'))
+    assert.ok(!home.html.includes('__TEACHER_ORIGIN__'))
+    if(!live)assert.ok(!home.html.includes('https://study.invalid/'))
     assert.ok(home.html.includes('<title>知伴-AI私教｜'))
     assert.ok((await page('/terms')).html.includes(' · 知伴-AI私教</title>'))
     assert.ok(home.html.includes('src="/pilot.mjs"'))
@@ -220,7 +224,7 @@ for(const live of [false,true]){
     assert.equal((await page('/chat')).location,'/?next=/chat')
     assert.equal((await page('/bos/users')).location,'/?next=%2Fbos%2Fusers')
     assert.equal((await page('/ai-tutor')).status,200)
-    if(live)assert.ok((await page('/sitemap.xml')).html.includes('https://s.xiats.com/ai-tutor'))
+    if(live)assert.ok((await page('/sitemap.xml')).html.includes('https://study.invalid/ai-tutor'))
   })
 }
 

@@ -15,10 +15,65 @@ import time
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-HOME = Path(os.getenv("TEACHER_HOME", Path.home() / ".ai-teacher")).resolve()
+INPUT_HOME = Path(os.getenv("TEACHER_HOME", Path.home() / ".ai-teacher"))
+HOME = INPUT_HOME.resolve()
 SERVICE = HOME / "service"
 NODE = os.getenv("FAMILY_NODE", "node")
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+
+# Application input only. Build tools do not import deployment values.
+def load_deployment(public):
+    allowed = {
+        "TEACHER_ORIGIN", "TEACHER_PAYMENT_URL", "TEACHER_PAYMENT_HOST", "TEACHER_OPERATOR",
+        "TEACHER_CONTACT", "TEACHER_PAYMENT_SECRET", "TEACHER_PROMOTION_FILE",
+        "DT_SOLO_KEY", "DT_SOLO_USE_CLASSROOM", "DT_SOLO_VAULT_KEY",
+        "DT_REASON_MYSQL_FILE", "DT_REASON_MYSQL_TUNNEL", "DT_REASON_MYSQL_TLS",
+        "DT_CLOUD_ENV", "DT_CLOUD_CONFIG", "DT_MYSQL_PUBLIC", "DT_MYSQL_PRIVATE",
+        "DT_MYSQL_PORT", "DT_MYSQL_CA", "DT_MYSQL_USER", "DT_MYSQL_PASSWORD",
+        "DT_MYSQL_DATABASE", "DT_OSS_REGION", "DT_OSS_PRIVATE_BUCKET",
+        "DT_OSS_ID", "DT_OSS_SECRET", "TEACHER_NATIVE_USERS", "TEACHER_REGISTER",
+    }
+    public_keys = {"TEACHER_ORIGIN", "TEACHER_PAYMENT_URL", "TEACHER_PAYMENT_HOST",
+                   "TEACHER_OPERATOR", "TEACHER_CONTACT", "TEACHER_PAYMENT_SECRET",
+                   "TEACHER_PROMOTION_FILE"}
+    file = HOME / "deployment.json"
+    if file.is_symlink() or (hasattr(file, "is_junction") and file.is_junction()):
+        raise SystemExit("部署配置不接受链接。")
+    if file.exists():
+        try:
+            if (file.stat().st_size >= 128 * 1024 or not file.is_file() or file.resolve().parent != HOME or file.stat().st_nlink != 1
+                    or (os.name != "nt" and file.stat().st_mode & 0o077)):
+                raise ValueError()
+            def unique(pairs):
+                if len(dict(pairs)) != len(pairs):
+                    raise ValueError()
+                return dict(pairs)
+            values = json.loads(file.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
+            if not isinstance(values, dict) or not values.keys() <= allowed:
+                raise ValueError()
+            for name, value in values.items():
+                if not isinstance(value, str) or not value or "\0" in value or value.startswith("INVALID_"):
+                    raise ValueError()
+                os.environ.setdefault(name, value)
+        except (ValueError, OSError, TypeError):
+            raise SystemExit("部署配置无效，请核对权限、键名与占位。") from None
+    # Explicit environment, then profile, then the protected credential reference.
+    official = SERVICE / "secrets/classroom-ark"
+    if "DT_SOLO_KEY" not in os.environ and "DT_SOLO_USE_CLASSROOM" not in os.environ:
+        if official.is_file():
+            os.environ["DT_SOLO_USE_CLASSROOM"] = "1"
+    if os.environ.get("DT_SOLO_USE_CLASSROOM", "0") not in {"0", "1"}:
+        raise SystemExit("DT_SOLO_USE_CLASSROOM 必须为 0 或 1。")
+    if not os.environ.get("DT_SOLO_KEY") and os.environ.get("DT_SOLO_USE_CLASSROOM") == "1":
+        if not official.is_file() or not official.stat().st_size:
+            raise SystemExit("缺少 DT_SOLO_USE_CLASSROOM 对应凭证。")
+    if not public:
+        for name in public_keys:
+            os.environ.pop(name, None)
+    elif not all(os.environ.get(k) for k in public_keys - {"TEACHER_PAYMENT_SECRET", "TEACHER_PROMOTION_FILE"}):
+        raise SystemExit("公网部署需要明确的站点、支付地址、支付主机、运营主体和联系邮箱。")
 
 
 def port_in_use(port):
@@ -108,9 +163,28 @@ def wait_ready(proc, port, path, status, host=None):
     raise RuntimeError(f"端口 {port} 未就绪，请检查上方服务日志。")
 
 
+def check_configuration(args):
+    load_deployment(args.public)
+    if args.public:
+        # Reject an unsafe destination before launching any service.
+        gate = subprocess.run([NODE, str(HERE / "backend/saas/live/deployment.mjs")],
+                              cwd=HERE, env={**os.environ, "TEACHER_PUBLIC": "1"},
+                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL, creationflags=FLAGS)
+        if gate.returncode:
+            raise SystemExit("公网配置校验失败，请核对站点、收款主机和主体信息。")
+        if not (SERVICE / "bos.json").exists():
+            raise SystemExit("公网模式请先创建 BOS 管理员。")
+        if not os.environ.get("DT_SOLO_KEY") and os.environ.get("DT_SOLO_USE_CLASSROOM") != "1":
+            raise SystemExit("公网模式缺少官方豆包凭证 DT_SOLO_KEY。")
+        if not os.environ.get("TEACHER_PAYMENT_SECRET") and not (SERVICE / "secrets/bridge").exists():
+            raise SystemExit("公网模式缺少支付桥接密钥。")
+
+
 def run(args):
     from urllib.parse import urlsplit
 
+    check_configuration(args)
     api, front, model = args.api_port, args.web_port, args.model_port
     ports = {api, front, model, args.port}
     if len(ports) != 4 or any(not 0 < p < 65536 or port_in_use(p) for p in ports):
@@ -118,13 +192,6 @@ def run(args):
     web = ROOT / "web/.next/standalone/server.js"
     if not web.is_file() or not (HERE / "backend/saas/node_modules/@electric-sql/pglite").is_dir():
         raise SystemExit("请先按 teacher/README.md 安装依赖并构建 web。")
-    if args.public:
-        if not (SERVICE / "bos.json").exists():
-            raise SystemExit("公网模式请先创建 BOS 管理员。")
-        if not os.environ.get("DT_SOLO_KEY") and os.environ.get("DT_SOLO_USE_CLASSROOM") != "1":
-            raise SystemExit("公网模式缺少官方豆包凭证 DT_SOLO_KEY。")
-        if not os.environ.get("TEACHER_PAYMENT_SECRET") and not (SERVICE / "secrets/bridge").exists():
-            raise SystemExit("公网模式缺少支付桥接密钥。")
     if not (SERVICE / "bos.json").exists():
         print("尚未设置 BOS，请在停服后运行 python teacher/start.py --setup-bos。", flush=True)
     # Only the gateway inherits the deployment's payment, database and model settings.
@@ -134,7 +201,7 @@ def run(args):
         "PROGRAMFILES", "PROGRAMDATA", "HOMEDRIVE", "HOMEPATH", "SSL_CERT_FILE"}}
     base.update(PYTHONUTF8="1", NO_PROXY="127.0.0.1,localhost,::1", NEXT_TELEMETRY_DISABLED="1")
     bridge = secrets.token_hex(32)
-    origin = os.environ.get("TEACHER_ORIGIN", "https://s.xiats.com") if args.public else f"http://127.0.0.1:{args.port}"
+    origin = os.environ["TEACHER_ORIGIN"] if args.public else f"http://127.0.0.1:{args.port}"
     home = HOME / "workspaces"
     home.mkdir(mode=0o700, exist_ok=True)
     shared = dict(BACKEND_PORT=str(api), FRONTEND_PORT=str(front), TEACHER_MODEL_PORT=str(model),
@@ -222,7 +289,8 @@ def lock_service(handle):
 def main():
     if HOME.is_relative_to(ROOT):
         raise SystemExit("请将 TEACHER_HOME 设到仓库之外。")
-    HOME.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if INPUT_HOME.is_symlink() or getattr(INPUT_HOME, "is_junction", lambda: False)():
+        raise SystemExit("不接受链接目录。")
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--import-from", type=Path, help="旧项目根目录，仅在旧网关停服后导入")
@@ -234,7 +302,17 @@ def main():
     parser.add_argument("--api-port", type=int, default=18814)
     parser.add_argument("--web-port", type=int, default=18815)
     parser.add_argument("--model-port", type=int, default=18816)
+    parser.add_argument("--check-config", action="store_true", help="离线检查配置，不启动服务")
     args = parser.parse_args()
+    if args.check_config:
+        if args.setup_bos or args.import_from:
+            parser.error("不能同时导入或初始化")
+        check_configuration(args)
+        kind = "explicit" if os.environ.get("DT_SOLO_KEY") else (
+            "file" if os.environ.get("DT_SOLO_USE_CLASSROOM") == "1" else "none")
+        print("configuration valid", kind)
+        return
+    HOME.mkdir(parents=True, exist_ok=True, mode=0o700)
     with (HOME / "service.lock").open("a+b") as handle:
         lock_service(handle)
         if args.import_from:

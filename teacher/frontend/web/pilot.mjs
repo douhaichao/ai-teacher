@@ -34,7 +34,7 @@ function lessonAction(key,value,f){
   handleLesson??=lessonDesk({api,modal,esc,button,submit,say,state,openPractice,grade})
   return handleLesson(key,value,f)
 }
-const online=document.body.dataset.teacher==='public'||location.origin==='https://s.xiats.com'
+const online=document.body.dataset.teacher==='public'||location.origin==='__TEACHER_ORIGIN__'
 let payTimer
 const $=s=>document.querySelector(s)
 const app=$('#app'),dialog=$('#dialog'),toast=$('#toast')
@@ -1521,7 +1521,7 @@ async function doSubmit(f){
       reveal.setAttribute('aria-label','显示密码')
       error.textContent='账号或密码不匹配，请核对后重试。'+(operatorDestination()?'':online
         ?'当前使用线上账号，本机注册的账号不会自动同步。'
-        :'当前使用本机账号，官网账号请在 s.xiats.com 登录。')
+        :'当前使用本机账号，官网账号请在 已配置的公网学习站点 登录。')
       error.hidden=false
       password.setAttribute('aria-describedby',error.id)
       password.focus()
@@ -2203,7 +2203,7 @@ function deviceCenter(s){
       <label>登录账号<input name="newLogin" required minlength="3" maxlength="32" value="${esc(s.login)}"></label>
       <label>当前密码（设置过监护密码时使用监护密码）<input type="password" name="proof" autocomplete="current-password" required></label>
       <label>新密码（不改请留空）<input name="newPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password"></label>${submit('保存登录信息')}</form></details>
-      <small>申请注销、限制使用或处理旧版信息，请联系 support@xiats.com。</small>
+      <small>申请注销、限制使用或处理旧版信息，请联系 ${'__TEACHER_CONTACT__'||'部署管理员'}。</small>
       ${rulesLinks()}</main></div>`
 }
 function finishRegistration(){

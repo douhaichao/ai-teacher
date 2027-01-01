@@ -8,8 +8,8 @@
   },
   "scripts": {
     "start": "python ../../start.py",
-    "test": "node --test test/*.test.mjs",
-    "test:teacher": "node --test --test-concurrency=3 test/public-schema.test.mjs ../../test/gateway.test.mjs test/family-login.test.mjs test/quiz.test.mjs test/daily.test.mjs test/portal.test.mjs test/solo-key.test.mjs test/cloud.test.mjs test/storage-foundation.test.mjs test/storage-restore.test.mjs test/restart.test.mjs test/lifecycle.test.mjs test/seats.test.mjs test/reports.test.mjs ../../bos/test/metrics.test.mjs ../../bos/test/collection.test.mjs ../../bos/test/blocks.test.mjs test/device.test.mjs test/solo.test.mjs test/payments.test.mjs test/offers.test.mjs test/gift.test.mjs test/reason-quota.test.mjs test/storage-mysql.test.mjs test/registration.test.mjs test/profile.test.mjs test/agreements.test.mjs ../../bos/test/individual.test.mjs ../../bos/test/promotion.test.mjs ../../bos/test/public.test.mjs ../../bos/test/portal.test.mjs ../../bos/test/access-matrix.test.mjs"
+    "test": "node --import ./test/deployment-fixture.mjs --test test/*.test.mjs",
+    "test:teacher": "node --import ./test/deployment-fixture.mjs --test --test-concurrency=3 test/public-schema.test.mjs ../../test/gateway.test.mjs test/family-login.test.mjs test/quiz.test.mjs test/daily.test.mjs test/portal.test.mjs test/solo-key.test.mjs test/cloud.test.mjs test/storage-foundation.test.mjs test/storage-restore.test.mjs test/restart.test.mjs test/lifecycle.test.mjs test/seats.test.mjs test/reports.test.mjs ../../bos/test/metrics.test.mjs ../../bos/test/collection.test.mjs ../../bos/test/blocks.test.mjs test/device.test.mjs test/solo.test.mjs test/payments.test.mjs test/offers.test.mjs test/gift.test.mjs test/reason-quota.test.mjs test/storage-mysql.test.mjs test/registration.test.mjs test/profile.test.mjs test/agreements.test.mjs ../../bos/test/individual.test.mjs ../../bos/test/promotion.test.mjs ../../bos/test/public.test.mjs ../../bos/test/portal.test.mjs ../../bos/test/access-matrix.test.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.4",

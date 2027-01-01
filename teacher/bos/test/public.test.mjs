@@ -33,7 +33,7 @@ test('公网运营 · 同站 HTTPS、角色边界、防冒领、登录限频、�
   const call=async(p,input={},status=200,origin=site,headers={})=>{
     const req=Readable.from([Buffer.from(JSON.stringify(input))])
     req.method=input===null?'GET':'POST'
-    req.headers={host:'s.xiats.com',cookie,origin,'x-real-ip':ip,'x-session-stamp':stamp,'content-type':'application/json',...headers}
+    req.headers={host:'study.invalid',cookie,origin,'x-real-ip':ip,'x-session-stamp':stamp,'content-type':'application/json',...headers}
     const res={setHeader(k,v){
       if(k==='Set-Cookie'){
         assert.match(v[0],/^__Host-dt=.*Path=\/; HttpOnly; SameSite=Strict;.*; Secure$/)
@@ -69,7 +69,7 @@ test('公网运营 · 同站 HTTPS、角色边界、防冒领、登录限频、�
   assert.equal((await call('/',null,302)).h.Location,'/bos')
   await call('/v1/state',{},401)
   for(const p of ['/bos','/bos/','/bos/users','/bos/learning','/bos/reviews','/bos/app.css','/bos/app.mjs'])await call(p,null)
-  for(const origin of ['http://s.xiats.com','https://www.xiats.com','https://other.invalid','null'])await call('/bos/api/access',{},403,origin)
+  for(const origin of ['http://study.invalid','https://pay.invalid','https://other.invalid','null'])await call('/bos/api/access',{},403,origin)
   await call('/bos/api/access')
   const before=await call('/bos/api/overview',{})
   assert.equal(before.users.total,1)

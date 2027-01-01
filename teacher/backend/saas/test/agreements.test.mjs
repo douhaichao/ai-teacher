@@ -22,7 +22,7 @@ test('公网协议 · 三个公开入口及版本，非法路径不可读，协�
   t.after(p.close)
   async function request(path,method='GET',body={}){
     const req=Readable.from([Buffer.from(JSON.stringify(body))])
-    req.method=method;req.headers={host:'s.xiats.com',origin:site,'content-type':'application/json'}
+    req.method=method;req.headers={host:'study.invalid',origin:site,'content-type':'application/json'}
     const resp={setHeader(){},writeHead(code,head){this.code=code;this.head=head},end(r){this.text=r}}
     await p.handle(req,resp,path)
     return resp

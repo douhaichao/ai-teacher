@@ -25,7 +25,7 @@ document.addEventListener('click',event=>{
 })
 window.addEventListener('storage',e=>{if(e.key===themeKey)paintTheme(e.newValue)})
 const $=s=>document.querySelector(s),root=$('#app')
-const deployment=location.origin==='https://s.xiats.com'?'公网':'本机'
+const deployment=location.protocol==='https:'?'公网':'本机'
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const paths={
  search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M16 16l6 6',
@@ -380,7 +380,7 @@ function promotion(r){
   const heads=['访问量','访客','下载量','注册账号','注册率','首付账号','付费率','续费率']
   const metric=(title,key)=>card(title,spark(r.days.map(x=>({date:x.date,value:x[key]})),title),badge(label))
   const links=['douyin','tiktok','youtube'].map(k=>
-    '<label><b>'+promoLabels[k]+'</b><input readonly aria-label="'+promoLabels[k]+'推广链接" value="https://s.xiats.com/learn?utm_source='+k+'"><button type="button" class="btn" data-act="copySource" aria-label="复制'+promoLabels[k]+'推广链接">复制链接</button></label>').join('')
+    '<label><b>'+promoLabels[k]+'</b><input readonly aria-label="'+promoLabels[k]+'推广链接" value="'+location.origin+'/learn?utm_source='+k+'"><button type="button" class="btn" data-act="copySource" aria-label="复制'+promoLabels[k]+'推广链接">复制链接</button></label>').join('')
   return '<div class="filters row promo-filter">'+field('channel','推广渠道',{all:'全部渠道',...promoLabels},f.channel)+
     '<small class="push">'+(f.start<=since.slice(0,10)?'访问和下载从 '+since+' 起统计，之前的账号未归因。':'')+' 最近 7 天续费仍在观察中。</small></div>'+
     (!r.downloadsReady?'<p class="alert">下载记录暂不可用，其他指标不受影响。</p>':'')+

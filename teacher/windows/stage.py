@@ -7,12 +7,12 @@ import shutil
 import json
 
 source = Path(__file__).resolve().parents[2]
-skip = {".git", ".idea", ".vscode", "__pycache__", ".pytest_cache", "tests", "test",
+skip = {"private-runtime", ".ai-teacher", ".git", ".idea", ".vscode", "__pycache__", ".pytest_cache", "tests", "test",
         ".bin", "coverage", "logs", "privacy-journal", "ops-mysql", "workspaces"}
-private = {"bridge", "classroom-ark", "personal-model.key", "bos.json", "users.json",
+private = {"deployment.json", "runtime.bin", "resource.bak", "reference.bak", "bridge", "classroom-ark", "personal-model.key", "bos.json", "users.json",
            "client.json", "import-bindings.json", "legacy.json", "auth_secret",
            "model_catalog.json", "credentials.json", "ssh.json", "verified-80"}
-omit = {".pyc", ".pyo", ".pdb", ".clixml", ".key", ".pfx", ".dpapi", ".log", ".sqlite", ".sqlite3", ".dump"}
+omit = {".bak", ".p12", ".kdbx", ".pyc", ".pyo", ".pdb", ".clixml", ".key", ".pfx", ".dpapi", ".log", ".sqlite", ".sqlite3", ".dump"}
 
 
 def portable_web(out):

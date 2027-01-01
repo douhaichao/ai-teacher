@@ -5006,6 +5006,8 @@ dependencies = [
 name = "zhiban-desktop"
 version = "1.0.0-preview.4"
 dependencies = [
+ "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-opener",
