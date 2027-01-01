@@ -40,7 +40,7 @@ async function fixture(t,disk=false){
    return async(name,b={},expected=200)=>{
     const req=Readable.from([Buffer.from(JSON.stringify(b))])
     req.method='POST'
-    req.headers={origin:site,host:'s.xiats.com',cookie,'x-real-ip':ip,'x-session-stamp':stamp,'x-model-revision':String(rev),'content-type':'application/json'}
+    req.headers={origin:site,host:'study.invalid',cookie,'x-real-ip':ip,'x-session-stamp':stamp,'x-model-revision':String(rev),'content-type':'application/json'}
     const res={setHeader(k,v){if(k==='Set-Cookie')cookie=v[0].split(';')[0]},writeHead(n){this.n=n},end(v){this.data=JSON.parse(v)}}
     await portal.handle(req,res,name.startsWith('/')?name:'/v1/'+name)
     assert.equal(res.n,expected,name+' '+(b.action||'')+' '+(res.data.error||''));if(res.data.stamp)stamp=res.data.stamp

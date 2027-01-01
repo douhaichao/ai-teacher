@@ -1,6 +1,6 @@
 // Site-only, first-party attribution. Never forward URLs, browser details or user content.
 ;(()=>{
-  if(location.origin!=='https://s.xiats.com'||window.top!==window.self)return
+  if(location.origin!=='__TEACHER_ORIGIN__'||window.top!==window.self)return
   const args=new URLSearchParams(location.search)
   if(args.get('next')?.startsWith('/bos'))return
   const key='site.acquisition.v1',sources=['douyin','tiktok','youtube']

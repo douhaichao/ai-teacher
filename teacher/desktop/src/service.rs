@@ -122,6 +122,10 @@ fn launch(fresh: bool) -> io::Result<Child> {
     for name in [
         "NODE_OPTIONS",
         "NODE_PATH",
+        "TEACHER_ORIGIN",
+        "TEACHER_OPERATOR",
+        "TEACHER_CONTACT",
+        "TEACHER_PAYMENT_HOST",
         "TEACHER_PAYMENT_SECRET",
         "TEACHER_PAYMENT_URL",
         "TEACHER_PUBLIC",
@@ -149,8 +153,6 @@ fn launch(fresh: bool) -> io::Result<Child> {
         ] {
             cmd.env_remove(name);
         }
-    } else if home.join("service/secrets/classroom-ark").is_file() {
-        cmd.env("DT_SOLO_USE_CLASSROOM", "1");
     }
     let old = env::var_os("PATH").unwrap_or_default();
     let dirs = [&node, &python]

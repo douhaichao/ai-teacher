@@ -124,7 +124,7 @@ export function privacyView(s,{esc,button,submit,grade,grades,brand,themeControl
       ${!p.ready&&!p.closing?`<section class="panel">${renew}</section>`:''}
       ${p.ready&&!p.closing?`<section class="panel"><h2>学习档案</h2>${form('profile',learning,'保存学习档案')}</section>
       <section class="panel"><h2>隐私与授权</h2>${form('purposes',choices,'保存授权选择')}</section>`:''}
-      <section class="panel"><h2>我的申请</h2><p>请保留工单号，补充说明请联系 <a href="mailto:support@xiats.com">support@xiats.com</a>。请勿提供密码或完整证件。申请删除、撤回、限制或监护核验将关闭 AI 与拍题。删除学习资料需核验后再次确认。</p>
+      <section class="panel"><h2>我的申请</h2><p>请保留工单号，补充说明请联系 ${'__TEACHER_CONTACT__'?'<a href="mailto:__TEACHER_CONTACT__">__TEACHER_CONTACT__</a>':'部署管理员'}。请勿提供密码或完整证件。申请删除、撤回、限制或监护核验将关闭 AI 与拍题。删除学习资料需核验后再次确认。</p>
       ${pending.map(ticket).join('')}${details('申请副本、更正、删除或申诉',form('request',request,'提交申请'))}
       ${p.tickets.length>pending.length?details('已结束的申请',p.tickets.filter(t=>!pending.includes(t)).map(ticket).join('')):''}</section>
     </div><div>

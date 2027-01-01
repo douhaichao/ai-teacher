@@ -5,10 +5,9 @@ import {purchased} from '../solo/offers.mjs'
 import {deliver} from '../billing.mjs'
 import {passBeans} from '../catalog.mjs'
 
-export const site=process.env.TEACHER_ORIGIN||'https://s.xiats.com'
-if(!site.startsWith('https://')||new URL(site).origin!==site)throw Error('Invalid HTTPS origin')
-const gateway=process.env.TEACHER_PAYMENT_URL||'https://www.xiats.com/api/pay/deeptutor/create'
-if(new URL(gateway).protocol!=='https:')throw Error('Invalid bridge URL')
+import {current} from './deployment.mjs'
+export const site=current.origin || 'https://study.invalid'
+const gateway=current.payment
 export const reference=id=>'DT'+Buffer.from(uuid(id).replaceAll('-',''),'hex').toString('base64url')
 function decode(ref){
   check(typeof ref==='string'&&/^DT[A-Za-z0-9_-]{22}$/.test(ref),422)
@@ -32,6 +31,7 @@ function validQR(url){
   }catch{return false}
 }
 export function payments(db,key,send=fetch,clock=Date.now,profiles=null){
+  if(!gateway||!current.origin)throw Error('Payment disabled')
   if(!/^[0-9a-f]{64}$/.test(key))throw Error('Invalid bridge configuration')
   const pending=new Map()
   async function checkout(o){

@@ -71,7 +71,7 @@ test('S4 BOS 权限与同站会话，报表、跨域、撤权、编题与预算�
   const logs=await db.tx(q=>q.all("SELECT criteria FROM bos.audit WHERE action='content'"))
   assert.doesNotMatch(JSON.stringify(logs),/proof|answer|教学|evidence|prompt|password/)
   await bos.close()
-  bos=await createBos({file,db,editorial,origin:'https://s.xiats.com'})
+  bos=await createBos({file,db,editorial,origin:'https://study.invalid'})
   const fresh=await bos.signIn({login:'review',password})
   await call(fresh,'/bos/content',null,403)
 })

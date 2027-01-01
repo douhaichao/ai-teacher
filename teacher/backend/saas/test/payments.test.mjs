@@ -13,7 +13,7 @@ test('公网支付 · 家长权限、真实金额、模拟禁用、签名时效�
   }
   let charges=0
   const send=async(url,{body,headers})=>{
-    assert.equal(url,'https://www.xiats.com/api/pay/deeptutor/create')
+    assert.equal(url,'https://pay.invalid/create')
     verify(secret,'create',{'x-dt-signature':headers['X-DT-Signature'],'x-dt-time':headers['X-DT-Time']},body,Date.now())
     const {trade,amount}=JSON.parse(body)
     assert.equal(amount,charges++?1000:1990)
@@ -26,7 +26,7 @@ test('公网支付 · 家长权限、真实金额、模拟禁用、签名时效�
   async function post(action,input={},expected=200,custom={}){
     const raw=JSON.stringify(input)
     const req=Readable.from([Buffer.from(raw)])
-    req.method='POST';req.headers={host:'s.xiats.com',origin:site,cookie,'content-type':'application/json','x-session-stamp':stamp,...custom}
+    req.method='POST';req.headers={host:'study.invalid',origin:site,cookie,'content-type':'application/json','x-session-stamp':stamp,...custom}
     const res={setHeader(k,v){if(k==='Set-Cookie'){assert.match(v[0],/; Secure/);cookie=v[0].split(';')[0]}},
       writeHead(code,h){this.status=code;this.headers=h},end(d){this.body=d}}
     await portal.handle(req,res,action==='paid'?'/internal/deeptutor/paid':'/v1/'+action)
@@ -42,7 +42,7 @@ test('公网支付 · 家长权限、真实金额、模拟禁用、签名时效�
   const s=await post('state'),order=s.orders[0].id
   assert.equal(s.orders[0].kind,'online')
   for(const k of ['simulate','refund','demo','setupGmail'])await post(k,{order},403)
-  await post('checkout',{order},403,{origin:'http://s.xiats.com'})
+  await post('checkout',{order},403,{origin:'http://study.invalid'})
   cookie='';stamp=''
   await post('register',{...parent,login:'payer02'});await post('state')
   await post('checkout',{order},404)

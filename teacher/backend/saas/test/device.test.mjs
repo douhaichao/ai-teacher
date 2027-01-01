@@ -81,7 +81,7 @@ test('本机资料 · 账号、赠送、临时转发与存储边界',async t=>{
     return async(path,b={},expected=200,extra={})=>{
       const req=Readable.from([Buffer.from(JSON.stringify(b))])
       req.method='POST'
-      req.headers={host:'s.xiats.com',origin:site,'x-real-ip':'192.0.2.1',cookie,'x-session-stamp':stamp,'content-type':'application/json',...extra}
+      req.headers={host:'study.invalid',origin:site,'x-real-ip':'192.0.2.1',cookie,'x-session-stamp':stamp,'content-type':'application/json',...extra}
       const res={setHeader(n,v){if(n==='Set-Cookie')cookie=v[0].split(';')[0]},writeHead(n){this.code=n},end(v){this.body=JSON.parse(v)}}
       await portal.handle(req,res,path.startsWith('/')?path:'/v1/'+path)
       assert.equal(res.code,expected,path+' '+(res.body.error||''))

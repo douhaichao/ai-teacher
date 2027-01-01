@@ -248,7 +248,7 @@ async function start(){
   const g=await gateway({dir,operatorFile,official,origin,publicSite,study,legacy,registration:env.TEACHER_REGISTER!=='0',
     master:await secretFor({dir,desktop:true}),api:Number(env.BACKEND_PORT),web:Number(env.FRONTEND_PORT),
     bridge:env.TEACHER_BRIDGE})
-  g.internal.listen(Number(env.TEACHER_MODEL_PORT),host,()=>g.server.listen(port,host,()=>console.log('知伴-AI私教 '+origin)))
+  g.internal.listen(Number(env.TEACHER_MODEL_PORT),host,()=>g.server.listen(port,host,()=>console.log('知伴-AI私教已启动')))
   let closing=false
   const stop=async()=>{if(!closing){closing=true;await g.close();process.exit(0)}}
   process.on('SIGTERM',stop)

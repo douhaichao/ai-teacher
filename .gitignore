@@ -332,3 +332,16 @@ dmypy.json
 *.mp3
 *.wav
 *.ogg
+
+# Deployment material must stay outside the repository.
+deployment.json
+private-runtime/
+.ai-teacher/
+*.bak
+*.p12
+*.pfx
+*.kdbx
+*.dpapi
+*.sqlite*
+*.dump
+*.rdb

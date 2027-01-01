@@ -1,3 +1,4 @@
+import {current as deployment} from './live/deployment.mjs'
 import {join} from 'node:path'
 import {readSQL} from '../../sql.mjs'
 import {existsSync} from 'node:fs'
@@ -208,16 +209,20 @@ export async function createPortal({dir,api,workspace=null,deviceModel=null,lega
       if((p==='/robots.txt'||p==='/sitemap.xml')&&['GET','HEAD'].includes(req.method)){
         const robot=p==='/robots.txt'
         res.writeHead(200,{'Content-Type':(robot?'text/plain':'application/xml')+'; charset=utf-8'})
-        const policy=publicSite?'User-agent: *\nAllow: /\nDisallow: /bos\nDisallow: /v1/\nDisallow: /internal/\nDisallow: /invite\nDisallow: /device\nSitemap: https://s.xiats.com/sitemap.xml\n':'User-agent: *\nDisallow: /\n'
+        const policy=publicSite?'User-agent: *\nAllow: /\nDisallow: /bos\nDisallow: /v1/\nDisallow: /internal/\nDisallow: /invite\nDisallow: /device\nSitemap: '+(publicSite?.origin||'')+'/sitemap.xml\n':'User-agent: *\nDisallow: /\n'
         const pages=publicSite?['/','/ai-tutor']:[]
-        const xml='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+pages.map(url=>'<url><loc>https://s.xiats.com'+url+'</loc></url>').join('')+'</urlset>'
+        const xml='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+pages.map(url=>'<url><loc>'+(publicSite?.origin||'')+''+url+'</loc></url>').join('')+'</urlset>'
         return res.end(req.method==='HEAD'?undefined:robot?policy:xml)
       }
       if(files.has(p)&&['GET','HEAD'].includes(req.method)){
         if(!publicSite||(!['/','/ai-tutor'].includes(p)&&files.get(p)[1]==='text/html'))res.setHeader('X-Robots-Tag','noindex')
         const [file,mime]=files.get(p)
         const asset=publicSite&&classroomOptions&&['/classroom.mjs','/classroom.css'].includes(p)?'live'+p:file
-        const data=p==='/promotion.js'&&!bos?.view?'':await readFile(new URL(asset.startsWith('web/')?'../../frontend/'+asset:asset,import.meta.url))
+        let data=p==='/promotion.js'&&!bos?.view?'':await readFile(new URL(asset.startsWith('web/')?'../../frontend/'+asset:asset,import.meta.url))
+        if (mime === 'text/html' || ['/pilot.mjs','/learner.mjs','/promotion.js'].includes(p)) {
+          data = data.toString('utf8').replaceAll('__TEACHER_ORIGIN__', publicSite?.origin || '')
+            .replaceAll('__TEACHER_CONTACT__', publicSite ? deployment.email : '')
+        }
         res.writeHead(200,{'Content-Type':mime+'; charset=utf-8'})
         if(req.method==='HEAD')return res.end()
         if(p==='/'&&workspace){
